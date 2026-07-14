@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agency — Gap Analysis & Issue Board</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2230;
+    --border: #2a3140;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --built: #3fb950;
+    --partial: #d29922;
+    --missing: #f85149;
+    --alarm: #ff7b72;
+    --good: #56d364;
+    --chip: #21262d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 24px 80px; }
+  header h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  header .sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+
+  /* Coverage cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin-bottom: 10px; background: var(--chip); }
+  .bar span { display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 13px; }
+  .legend b { font-weight: 600; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .b-built { background: var(--built); }
+  .b-partial { background: var(--partial); }
+  .b-missing { background: var(--missing); }
+  .b-served { background: var(--built); }
+  .b-absent { background: var(--missing); }
+
+  .verdict {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 10px; padding: 14px 18px; margin: 6px 0 34px; font-size: 15px;
+  }
+
+  h2.section { font-size: 20px; margin: 34px 0 14px; letter-spacing: -0.01em; }
+  .section-hint { color: var(--muted); font-size: 13.5px; margin: -8px 0 16px; }
+
+  /* Issue todo list */
+  .issue {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 12px; overflow: hidden; transition: border-color .15s;
+  }
+  .issue[open] { border-color: #3a4356; }
+  .issue summary {
+    list-style: none; cursor: pointer; display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; user-select: none;
+  }
+  .issue summary::-webkit-details-marker { display: none; }
+  .chevron { color: var(--muted); font-size: 13px; margin-top: 3px; transition: transform .15s; flex-shrink: 0; }
+  .issue[open] .chevron { transform: rotate(90deg); }
+  .check {
+    width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 6px; flex-shrink: 0;
+    margin-top: 1px; display: grid; place-items: center; cursor: pointer; background: var(--bg);
+    font-size: 13px; color: transparent; transition: all .15s;
+  }
+  .issue.done .check { background: var(--built); border-color: var(--built); color: #0d1117; }
+  .summary-main { flex: 1; min-width: 0; }
+  .summary-title { font-weight: 600; font-size: 15.5px; }
+  .issue.done .summary-title { text-decoration: line-through; color: var(--muted); }
+  .summary-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .tag { font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 20px; border: 1px solid transparent; white-space: nowrap; }
+  .t-missing { background: rgba(248,81,73,.14); color: var(--missing); border-color: rgba(248,81,73,.3); }
+  .t-partial { background: rgba(210,153,34,.14); color: var(--partial); border-color: rgba(210,153,34,.3); }
+  .t-fake { background: rgba(255,123,114,.14); color: var(--alarm); border-color: rgba(255,123,114,.35); }
+  .t-effort { background: var(--chip); color: var(--muted); border-color: var(--border); }
+  .t-p0 { background: rgba(88,166,255,.14); color: var(--accent); border-color: rgba(88,166,255,.3); }
+  .issue .body { padding: 2px 16px 18px 60px; border-top: 1px solid var(--border); margin-top: 2px; }
+  .issue .body p { margin: 12px 0 6px; }
+  .issue .body .lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+  .issue .body code { background: var(--chip); padding: 1px 6px; border-radius: 5px; font-size: 13px; color: #ffa657; }
+  .issue .body ul { margin: 6px 0; padding-left: 20px; }
+  .issue .body li { margin: 3px 0; }
+
+  /* alarms / surprises */
+  .note { border-radius: 10px; border: 1px solid var(--border); padding: 4px 18px; margin-bottom: 12px; overflow: hidden; }
+  .note.alarm { border-left: 3px solid var(--alarm); background: rgba(255,123,114,.05); }
+  .note.good { border-left: 3px solid var(--good); background: rgba(86,211,100,.05); }
+  .note summary { cursor: pointer; padding: 12px 0; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: center; }
+  .note summary::-webkit-details-marker { display: none; }
+  .note ul { margin: 4px 0 16px; padding-left: 20px; }
+  .note li { margin: 8px 0; }
+
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .btn { background: var(--chip); border: 1px solid var(--border); color: var(--text); padding: 7px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .progress-txt { color: var(--muted); font-size: 13px; margin-left: auto; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); padding-top: 16px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Agency — Gap Analysis &amp; Issue Board</h1>
+    <div class="sub">Product-vision (107 stories / 19 personas) mapped against the current build. Check off issues as you go; expand any card for detail. State persists in this browser.</div>
+  </header>
+
+  <!-- COVERAGE -->
+  <div class="cards">
+    <div class="card">
+      <h3>107 Stories</h3>
+      <div class="bar">
+        <span class="b-built" style="width:33%"></span>
+        <span class="b-partial" style="width:25%"></span>
+        <span class="b-missing" style="width:42%"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot b-built"></i><b>33%</b> Built</span>
+        <span><i class="dot b-partial"></i><b>25%</b> Partial</span>
+        <span><i class="dot b-missing"></i><b>42%</b> Missing</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>27 P0 Must-haves</h3>
+      <div class="bar">
+        <span class="b-built" style="width:63%"></span>
+        <span class="b-partial" style="width:33%"></span>
+        <span class="b-missing" style="width:4%"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot b-built"></i><b>63%</b> Built</span>
+        <span><i class="dot b-partial"></i><b>33%</b> Partial</span>
+        <span><i class="dot b-missing"></i><b>1</b> Missing</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:8px">Only fully-missing P0: transparency of what Agency can read.</div>
+    </div>
+    <div class="card">
+      <h3>19 Personas</h3>
+      <div class="bar">
+        <span class="b-served" style="width:42%"></span>
+        <span class="b-partial" style="width:26%"></span>
+        <span class="b-absent" style="width:32%"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot b-served"></i><b>8</b> Served</span>
+        <span><i class="dot b-partial"></i><b>5</b> Partial</span>
+        <span><i class="dot b-absent"></i><b>6</b> Absent</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <b>Verdict.</b> The left half of the funnel — install → intake → Brief → corpus-anchored quote → review → hosted-page delivery — is strong and well-engineered. The <b>client decision</b>, the <b>two-sided marketplace</b>, and the <b>entire back half</b> (handoff, analytics, SLAs, offboarding, disputes) are largely aspirational.
+  </div>
+
+  <!-- ISSUES -->
+  <h2 class="section">Top gaps — issue board</h2>
+  <div class="section-hint">Ranked by product value. Click a row to expand; click the checkbox to mark done.</div>
+
+  <div class="toolbar">
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="collapseAll">Collapse all</button>
+    <button class="btn" id="reset">Reset checks</button>
+    <span class="progress-txt" id="progress"></span>
+  </div>
+
+  <div id="issues">
+
+    <details class="issue" data-id="g1">
+      <summary>
+        <span class="chevron">▶</span>
+        <span class="check" title="Toggle done"></span>
+        <span class="summary-main">
+          <span class="summary-title">1 · Client Accept / Decline / Counter doesn't exist</span>
+          <span class="summary-meta">
+            <span class="tag t-fake">Theatre</span>
+            <span class="tag t-p0">Unblocks client decision</span>
+            <span class="tag t-effort">Effort: M</span>
+          </span>
+        </span>
+      </summary>
+      <div class="body">
+        <p class="lbl">What's missing</p>
+        <p>There is no Request status, button, or handler for a Client to accept, decline, or counter a Quote. The hosted quote page's 3-tier pricing rail is <b>decorative</b> — pure inline JS that persists nothing server-side. The only real action on the page is the Cal.com booking link.</p>
+        <p class="lbl">Why it matters</p>
+        <p>This is the hinge of the whole funnel. Without a captured acceptance event, the entire back half of the product (handoff, analytics, win/loss) has nothing to trigger on.</p>
+        <p class="lbl">Next step</p>
+        <ul>
+          <li>Add an <code>Accepted</code> / <code>Declined</code> / <code>Countered</code> lifecycle state.</li>
+          <li>Wire a server-side action from the quote page (or a Slack action) that records the client decision + chosen tier and audits it.</li>
+          <li>Lock &amp; version the Quote on acceptance.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="issue" data-id="g2">
+      <summary>
+        <span class="chevron">▶</span>
+        <span class="check"></span>
+        <span class="summary-main">
+          <span class="summary-title">2 · Post-acceptance handoff entirely absent</span>
+          <span class="summary-meta">
+            <span class="tag t-missing">Missing</span>
+            <span class="tag t-effort">Effort: M</span>
+          </span>
+        </span>
+      </summary>
+      <div class="body">
+        <p class="lbl">What's missing</p>
+        <p>Journey stage J (handoff to real work — kickoff, staffing, billing) is unbuilt. Nothing carries an accepted Quote into delivery.</p>
+        <p class="lbl">Dependency</p>
+        <p>Blocked on <b>#1</b> — there is no acceptance event to fire a handoff from.</p>
+        <p class="lbl">Next step</p>
+        <p>Define a "handoff package" (Brief + Quote + assumptions + Client Memory) and the Delivery Lead / Finance boundary personas, fired on the acceptance event.</p>
+      </div>
+    </details>
+
+    <details class="issue" data-id="g3">
+      <summary>
+        <span class="chevron">▶</span>
+        <span class="check"></span>
+        <span class="summary-main">
+          <span class="summary-title">3 · Multi-vendor bidding is fake</span>
+          <span class="summary-meta">
+            <span class="tag t-fake">Dead scaffolding</span>
+            <span class="tag t-effort">Effort: L</span>
+          </span>
+        </span>
+      </summary>
+      <div class="body">
+        <p class="lbl">What's missing</p>
+        <p><code>src/vendors/match.ts</code> (<code>findVendorsForBrief</code>) has <b>zero callers</b>. Only the hardcoded house vendor ever quotes. The <code>vendor_services</code> table is dead scaffolding — written by nothing, read by nothing.</p>
+        <p class="lbl">Note</p>
+        <p><code>docs/plans/vendor-quote-notification-flow.md</code> reads like shipped behavior but the entire flow is unimplemented.</p>
+        <p class="lbl">Next step</p>
+        <ul>
+          <li>Wire <code>findVendorsForBrief</code> into the Brief-confirmed trigger.</li>
+          <li>Build vendor notification + self-service Quote submission handlers.</li>
+          <li>Add side-by-side Quote comparison in the review thread; add a vendor decline/pass path.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="issue" data-id="g4">
+      <summary>
+        <span class="chevron">▶</span>
+        <span class="check"></span>
+        <span class="summary-main">
+          <span class="summary-title">4 · Leadership analytics don't exist — and aren't measurable yet</span>
+          <span class="summary-meta">
+            <span class="tag t-missing">Missing</span>
+            <span class="tag t-effort">Effort: M</span>
+          </span>
+        </span>
+      </summary>
+      <div class="body">
+        <p class="lbl">What's missing</p>
+        <p>No pipeline funnel, cycle-time, or revenue/quote-value reporting. Worse, it's currently <b>unmeasurable</b> — the "Accepted" leg of the funnel doesn't exist as a state.</p>
+        <p class="lbl">Dependency</p>
+        <p>Needs <b>#1</b> (an Accepted state) before win/loss and conversion can be computed.</p>
+        <p class="lbl">Next step</p>
+        <p>Once acceptance states land, build an aggregate read model: funnel counts, quoted-vs-accepted value, cycle time, win/loss reasons.</p>
+      </div>
+    </details>
+
+    <details class="issue" data-id="g5">
+      <summary>
+        <span class="chevron">▶</span>
+        <span class="check"></span>
+        <span class="summary-main">
+          <span class="summary-title">5 · Trust gate is soft — approval skips the admin-role check</span>
+          <span class="summary-meta">
+            <span class="tag t-partial">Security</span>
+            <span class="tag t-p0">Closes 2× P0</span>
+            <span class="tag t-effort">Effort: S — quick win</span>
+          </span>
+        </span>
+      </summary>
+      <div class="body">
+        <p class="lbl">What's wrong</p>
+        <p>Approval actions <b>deliberately skip</b> the admin-role check (<code>review/actions.ts:147-149</code>). Authorization currently reduces to "can you see the Slack channel" — despite an existing admin roster table that could enforce it properly.</p>
+        <p class="lbl">Why it's the quick win</p>
+        <p>Small change, closes two P0 must-haves, and hardens the product's core trust boundary (nothing client-facing without a real admin).</p>
+        <p class="lbl">Next step</p>
+        <p>Re-enable <code>requireAdmin(actor)</code> on approve / request-edits / send-back, backed by the <code>propaganda_admins</code> roster (+ env allow-list fallback).</p>
+      </div>
+    </details>
+
+    <details class="issue" data-id="g6">
+      <summary>
+        <span class="chevron">▶</span>
+        <span class="check"></span>
+        <span class="summary-main">
+          <span class="summary-title">6 · No SLA / aging / reminders</span>
+          <span class="summary-meta">
+            <span class="tag t-missing">Missing</span>
+            <span class="tag t-effort">Effort: M</span>
+          </span>
+        </span>
+      </summary>
+      <div class="body">
+        <p class="lbl">What's missing</p>
+        <p>No scheduler, no parked state, no nudges. Requests only ever resume on the next inbound message — a stalled client thread or an aging admin review just goes silent.</p>
+        <p class="lbl">Next step</p>
+        <p>Add a scheduled sweep (cron) over non-terminal Requests: detect review aging, stalled client threads, and vendor non-response; emit reminders and a parked/abandoned state.</p>
+      </div>
+    </details>
+
+  </div>
+
+  <!-- AUDIT FLAGS -->
+  <h2 class="section">Audit flags</h2>
+  <div class="section-hint">Not todos — findings worth knowing. Expand to read.</div>
+
+  <details class="note alarm">
+    <summary>⚠️ Alarming — claimed but not real</summary>
+    <ul>
+      <li><b>Quote-page tier selection captures no server-side decision</b> — it looks like an accept flow, but it's pure theatre. (See issue&nbsp;#1.)</li>
+      <li><b>PDF pipeline is disconnected</b> — the whole of <code>src/quote/pdf/*</code> and <code>quote-pdf-action.ts</code> (with its careful cross-workspace access re-check) is fully written but commented out / not wired. Hosted pages are the live delivery path. <i>PRD has been corrected + marked parked-for-now.</i></li>
+      <li><b>"Client Response Agent" is a keyword <code>.includes()</code> matcher</b>, not an LLM — despite its docstring.</li>
+      <li><b><code>client_workspaces.invited_channels</code> is always written <code>[]</code> and never read</b> — per-channel scoping, a P0 install promise, is not actually enforced.</li>
+      <li><b>Embeddings / research / search are config-gated stubs</b> — retrieval and research are structurally complete but semantically inert unless <code>EMBEDDING_API_URL</code> / <code>RESEARCH_SOURCE</code> / <code>SEARCH_API_URL</code> are set.</li>
+      <li><b>Column naming trap</b> — the internal approval note lives in a column literally named <code>clientFacingMessage</code>, though in that path it is never client-facing.</li>
+    </ul>
+  </details>
+
+  <details class="note good">
+    <summary>✅ Pleasant surprise — built beyond the vision</summary>
+    <ul>
+      <li><b>The hosted quote page is genuinely polished</b> — LLM-authored bespoke HTML with a deterministic fallback, a dynamic OG image endpoint, full unfurl meta tags, and a 3-tier pricing rail (the spec asked for only one price).</li>
+      <li><b>Version-stamped blob keys</b> self-invalidate on edit.</li>
+      <li><b>Onboarding idempotency</b> and durable lifecycle / context resumption are solid.</li>
+      <li><b>Audit writes are broad and consistent.</b></li>
+    </ul>
+  </details>
+
+  <footer>
+    Source: <code>docs/user-stories-and-flows.md</code> (product vision) &amp; <code>docs/user-stories-gap-analysis.md</code> (full audit).
+    Also done: stray main-checkout copy of the stories doc removed; <code>PRD.md</code> reconciled with the parked PDF pipeline note.
+  </footer>
+</div>
+
+<script>
+  const KEY = "agency-gap-board-v1";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
+  let state = load();
+
+  const issues = [...document.querySelectorAll(".issue")];
+
+  function updateProgress() {
+    const done = issues.filter(i => i.classList.contains("done")).length;
+    document.getElementById("progress").textContent = `${done} / ${issues.length} done`;
+  }
+
+  issues.forEach(issue => {
+    const id = issue.dataset.id;
+    if (state[id]?.done) issue.classList.add("done");
+    if (state[id]?.open) issue.open = true;
+
+    const check = issue.querySelector(".check");
+    check.textContent = "✓";
+    check.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      issue.classList.toggle("done");
+      state[id] = { ...state[id], done: issue.classList.contains("done") };
+      save(state); updateProgress();
+    });
+    issue.addEventListener("toggle", () => {
+      state[id] = { ...state[id], open: issue.open };
+      save(state);
+    });
+  });
+
+  document.getElementById("expandAll").onclick = () => issues.forEach(i => i.open = true);
+  document.getElementById("collapseAll").onclick = () => issues.forEach(i => i.open = false);
+  document.getElementById("reset").onclick = () => {
+    issues.forEach(i => i.classList.remove("done"));
+    state = {}; save(state); updateProgress();
+  };
+
+  updateProgress();
+</script>
+</body>
+</html>

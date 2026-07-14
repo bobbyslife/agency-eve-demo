@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agency — A vetted agency network inside Slack</title>
+  <meta name="description" content="Add Agency to Slack, ask for anything like you would ask a person, and get a complete brief plus three vetted agency options with quotes." />
+  <meta property="og:title" content="Agency — Your agency network in Slack" />
+  <meta property="og:description" content="Ask naturally in Slack. Agency asks smart follow-ups, builds the brief, sources quotes, and brings back three vetted teams." />
+  <meta name="theme-color" content="#faf7ef" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --paper:#fbf8ef;
+      --paper-2:#f2eee4;
+      --ink:#171612;
+      --muted:#5d584d;
+      --soft:#e9e2d6;
+      --green:#cce69d;
+      --blue:#329dff;
+      --orange:#dd7a28;
+      --lav:#c8b0de;
+      --yellow:#f6d665;
+      --red:#d94f4d;
+      --brown:#3a1e28;
+      --shadow:0 18px 45px rgba(43,35,21,.13), 0 3px 10px rgba(43,35,21,.1);
+      --inset:inset 0 1px 0 rgba(255,255,255,.6), 0 2px 6px rgba(39,30,12,.14);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    .noise{position:fixed;inset:0;pointer-events:none;opacity:.42;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
+    header{position:sticky;top:0;z-index:20;padding:22px clamp(18px,4vw,54px);display:flex;align-items:center;justify-content:space-between;background:rgba(251,248,239,.82);backdrop-filter:blur(18px)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;letter-spacing:-.05em}
+    .mark{width:34px;height:34px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:var(--inset)}
+    .mark svg{width:22px;height:22px}
+    nav{display:flex;align-items:center;gap:18px;font-weight:800;font-size:14px;color:#2f2b24}
+    .dots{display:flex;gap:7px;align-items:center}.dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.08);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    .pill{border:0;border-radius:999px;padding:13px 20px;background:#ece7dd;box-shadow:var(--inset);font-weight:900;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+    .primary{background:var(--green);font-size:18px;padding:17px 27px;box-shadow:0 10px 20px rgba(112,137,64,.18), var(--inset)}
+    .hero{padding:74px 20px 40px;text-align:center;position:relative}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff7;border:1px solid rgba(0,0,0,.06);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:900;color:#615947;box-shadow:var(--inset)}
+    h1{font-size:clamp(52px,7.6vw,108px);letter-spacing:-.075em;line-height:.9;margin:18px auto 14px;max-width:1100px;font-weight:900}
+    .subtitle{font-size:clamp(20px,2.3vw,31px);line-height:1.18;color:#38352e;font-weight:800;max-width:800px;margin:0 auto 26px;letter-spacing:-.04em}
+    .hero-cta{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+    .canvas{position:relative;height:650px;max-width:1160px;margin:0 auto 60px}
+    .phone{position:absolute;left:50%;top:60px;transform:translateX(-50%) rotate(-1deg);width:330px;background:#111;border-radius:48px;padding:13px;box-shadow:0 35px 80px rgba(26,21,15,.32);z-index:5}
+    .screen{height:612px;background:#fbfbfb;border-radius:38px;overflow:hidden;padding:18px 14px 16px;display:flex;flex-direction:column;gap:12px}
+    .slackbar{display:flex;align-items:center;gap:9px;padding:2px 4px 12px;border-bottom:1px solid #eee;font-weight:900}.slack-logo{width:27px;height:27px;border-radius:8px;background:#4a154b;color:white;display:grid;place-items:center;font-size:15px}
+    .bubble{max-width:88%;border-radius:21px;padding:12px 14px;font-size:14px;line-height:1.25;font-weight:700;text-align:left}.bot{background:#efefef;color:#1f1f1f;align-self:flex-start}.me{background:var(--blue);color:white;align-self:flex-end}.tiny{font-size:11px;color:#8a8a8a;text-align:center;font-weight:800}.quote-card{background:white;border-radius:22px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);border:1px solid #eee}.quote-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:900;margin:7px 0}.price{background:#d7f5b0;border-radius:999px;padding:4px 8px}.brief{font-size:12px;line-height:1.28;background:#fff7d9;border:1px dashed #debd58;border-radius:16px;padding:10px;color:#4c3f18;text-align:left;font-weight:800}
+    .artifact{position:absolute;border-radius:30px;box-shadow:var(--shadow);font-weight:900}.photo{background:linear-gradient(140deg,#ffc66d,#8dc8fa 45%,#e9e2d6);border:12px solid white}.photo.one{width:330px;height:230px;left:78px;top:130px;transform:rotate(-8deg)}.photo.two{width:240px;height:180px;right:92px;top:115px;transform:rotate(8deg);background:linear-gradient(140deg,#cab0df,#f6d665 55%,#d94f4d)}
+    .note{background:#fff7d5;padding:24px;color:#483b16;text-align:left;font-size:22px;line-height:1.05}.note.one{width:265px;left:22px;bottom:105px;transform:rotate(6deg)}.note.two{width:290px;right:8px;bottom:130px;transform:rotate(-7deg);background:#e3f2c2;color:#243612}.mini-msg{background:white;padding:14px 16px;left:230px;top:415px;transform:rotate(-4deg);font-size:14px;text-align:left;border-radius:24px;max-width:235px;z-index:4}.mini-msg strong{display:block;font-size:12px;color:#555;margin-bottom:4px}.stamp{right:230px;top:420px;background:#4a154b;color:white;padding:16px 20px;transform:rotate(3deg);border-radius:26px;font-size:18px;z-index:4}.orbit{position:absolute;border:2px solid rgba(0,0,0,.07);border-radius:50%;width:430px;height:430px;left:50%;top:134px;transform:translateX(-50%);z-index:0}
+    section{padding:95px clamp(18px,5vw,76px)}.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;max-width:1160px;margin:0 auto}.section-title{font-size:clamp(42px,5vw,76px);line-height:.92;letter-spacing:-.075em;font-weight:900;margin:0 0 18px}.section-copy{font-size:22px;line-height:1.25;color:#4e493f;font-weight:750;letter-spacing:-.035em;margin:0;max-width:580px}.panel{background:var(--paper-2);border-radius:46px;padding:24px;box-shadow:var(--inset)}
+    .flow{display:grid;gap:14px}.flow-step{background:#fffaf0;border-radius:26px;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;box-shadow:var(--inset)}.num{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:900}.flow-step h3{margin:0 0 4px;font-size:19px;letter-spacing:-.04em}.flow-step p{margin:0;color:#5f594d;font-weight:700;line-height:1.25}
+    .center{text-align:center;max-width:900px;margin:0 auto}.agency-cards{height:420px;position:relative;max-width:1040px;margin:70px auto 0}.team-card{position:absolute;width:330px;height:330px;border-radius:38px;padding:28px;box-shadow:var(--shadow);text-align:left;overflow:hidden}.team-card h3{font-size:46px;line-height:.9;letter-spacing:-.08em;margin:0}.team-card p{position:absolute;bottom:24px;left:28px;right:28px;font-size:17px;line-height:1.15;font-weight:850}.team-card small{display:inline-block;margin-top:12px;background:#fff8;border-radius:999px;padding:8px 12px;font-weight:900}.tc1{background:var(--lav);left:3%;top:38px;transform:rotate(-5deg)}.tc2{background:var(--brown);color:white;left:35%;top:0;transform:rotate(2deg)}.tc3{background:var(--orange);left:63%;top:58px;transform:rotate(5deg)}
+    .ask{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:22px;align-items:stretch}.prompt-card{background:#151515;color:white;border-radius:44px;padding:30px;min-height:430px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}.prompt-card h2{font-size:52px;letter-spacing:-.08em;line-height:.9;margin:0}.prompt-input{background:#2a2a2a;border-radius:28px;padding:18px;color:#eee;font-size:18px;font-weight:800;line-height:1.2}.questions{display:grid;gap:13px}.q{background:white;border-radius:28px;padding:18px 20px;box-shadow:var(--inset);font-weight:850;text-align:left}.q span{display:block;color:#787165;font-size:13px;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+    .mascot-row{position:relative;height:142px;margin-bottom:8px}.face{position:absolute;border-radius:50%;display:grid;place-items:center;box-shadow:var(--shadow);font-size:38px}.face:nth-child(1){width:88px;height:88px;background:var(--orange);left:8%;top:32px}.face:nth-child(2){width:126px;height:126px;background:var(--lav);left:23%;top:0}.face:nth-child(3){width:78px;height:78px;background:var(--green);left:48%;top:44px}.face:nth-child(4){width:112px;height:112px;background:var(--blue);right:22%;top:10px;color:white}.face:nth-child(5){width:92px;height:92px;background:var(--yellow);right:6%;top:35px}.callout{position:absolute;background:white;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:900;box-shadow:var(--inset);top:-8px;left:55%}
+    .faq{max-width:1100px;margin:0 auto;background:var(--paper-2);border-radius:46px;padding:34px}.faq h2{font-size:48px;letter-spacing:-.07em;margin:0 0 14px}.faq details{border-top:1px solid rgba(0,0,0,.08);padding:20px 0}.faq details:last-child{border-bottom:1px solid rgba(0,0,0,.08)}.faq summary{cursor:pointer;list-style:none;font-size:21px;font-weight:900;display:flex;justify-content:space-between;align-items:center}.faq summary::-webkit-details-marker{display:none}.plus{width:34px;height:34px;border-radius:50%;background:white;box-shadow:var(--inset);display:grid;place-items:center}.faq p{color:#595347;font-weight:750;line-height:1.35;margin:12px 48px 0 0}
+    footer{padding:40px clamp(18px,5vw,76px) 58px}.footer-grid{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr 1.3fr;gap:18px}.footer-brand{background:var(--red);color:white;border-radius:42px;padding:34px;min-height:230px;display:flex;align-items:flex-end;font-size:58px;font-weight:900;letter-spacing:-.08em}.footer-links{background:var(--paper-2);border-radius:42px;padding:30px;display:grid;gap:18px}.footer-links h4{margin:0 0 8px;font-size:16px}.link-pills{display:flex;gap:9px;flex-wrap:wrap}.link-pills a{background:#fff9;border-radius:999px;padding:10px 14px;font-weight:900;box-shadow:var(--inset);font-size:14px}
+    @media (max-width:850px){header{position:relative}.dots,nav a:not(.pill){display:none}.canvas{height:690px}.photo.one{left:-20px}.photo.two{right:-40px}.note.one{left:-18px}.note.two{right:-30px}.mini-msg,.stamp{display:none}.split,.ask,.footer-grid{grid-template-columns:1fr}.agency-cards{height:850px}.team-card{left:50%!important;transform:translateX(-50%) rotate(var(--r))!important}.tc1{top:0;--r:-6deg}.tc2{top:260px;--r:4deg}.tc3{top:520px;--r:7deg}.phone{width:306px}.screen{height:570px}section{padding-top:68px;padding-bottom:68px}}
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <header>
+    <a class="brand" href="#top" aria-label="Agency home"><span class="mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3v26M3 16h26M7.5 7.5l17 17M24.5 7.5l-17 17" stroke="#171612" stroke-width="3" stroke-linecap="round"/></svg></span>Agency</a>
+    <nav>
+      <div class="dots" aria-hidden="true"><span class="dot" style="background:#dd7a28"></span><span class="dot" style="background:#cce69d"></span><span class="dot" style="background:#329dff"></span><span class="dot" style="background:#c8b0de"></span><span class="dot" style="background:#171612"></span></div>
+      <a href="#how">How it works</a><a href="#network">Network</a><a href="#faq">FAQ</a><a class="pill" href="mailto:hello@propaganda.build?subject=Agency%20Slack%20app">Get access</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">✦ Your on-demand agency team, directly inside Slack</div>
+      <h1>Get anything done without writing a brief.</h1>
+      <p class="subtitle">Add Agency to Slack. Ask like you’re asking a person. We ask the right follow-ups, build the brief, source quotes, and bring back three vetted teams with clear pricing.</p>
+      <div class="hero-cta"><a class="pill primary" href="mailto:hello@propaganda.build?subject=Agency%20Slack%20app%20access">Add to Slack soon →</a><a class="pill" href="#how">See how it works</a></div>
+      <div class="canvas" aria-label="Slack app collage preview">
+        <div class="orbit"></div>
+        <div class="artifact photo one"></div><div class="artifact photo two"></div>
+        <div class="artifact note one">Launch page<br>Brand kit<br>Paid social<br>Demo video ✓</div>
+        <div class="artifact note two">Matched with<br>vetted studios in<br>under 24 hours</div>
+        <div class="artifact mini-msg"><strong>Agency asked</strong>What’s the deadline, budget range, and examples you like?</div>
+        <div class="artifact stamp">3 quotes ready</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="slackbar"><div class="slack-logo">#</div><div>Agency in Slack</div></div>
+            <div class="tiny">Today · 9:41 AM</div>
+            <div class="bubble me">Can you find a team to make our investor launch video?</div>
+            <div class="bubble bot">Absolutely. I’ll turn this into a brief. A few quick questions first.</div>
+            <div class="bubble bot">What’s the target length, deadline, examples you like, and rough budget?</div>
+            <div class="bubble me">60–90 seconds. Need it by next Friday. Premium but fast.</div>
+            <div class="brief">Brief created: investor launch film · premium motion · 7-day turnaround · includes VO, edit, motion package.</div>
+            <div class="quote-card">
+              <div class="quote-row"><span>Northstar Studio</span><span class="price">$18k</span></div>
+              <div class="quote-row"><span>Lobby Films</span><span class="price">$22k</span></div>
+              <div class="quote-row"><span>TwentyTwo Motion</span><span class="price">$15k</span></div>
+            </div>
+            <div class="bubble bot">I vetted availability, fit, and relevant work. Want intros to any of these?</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="split">
+        <div><h2 class="section-title">Ask in plain English. Agency does the brief work.</h2><p class="section-copy">No intake form. No procurement maze. The app talks to you like a sharp producer, then quietly structures everything agencies need to price the job.</p></div>
+        <div class="panel flow">
+          <div class="flow-step"><div class="num">1</div><div><h3>Request anything</h3><p>“We need a landing page, launch video, growth sprint, event buildout, deck, photoshoot, or CRM cleanup.”</p></div></div>
+          <div class="flow-step"><div class="num">2</div><div><h3>Smart follow-ups</h3><p>Agency asks only what matters: goals, references, timing, budget guardrails, approvals, and constraints.</p></div></div>
+          <div class="flow-step"><div class="num">3</div><div><h3>Brief generated under the hood</h3><p>Your Slack conversation turns into a clean scope agencies can quote without another discovery call.</p></div></div>
+          <div class="flow-step"><div class="num">4</div><div><h3>Three vetted options</h3><p>Get teams that are available, qualified, and priced — with context on why each one fits.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="ask">
+        <div class="prompt-card"><h2>Like having your agency in the channel.</h2><div class="prompt-input">“Can someone rebuild our Webflow site before the conference?”</div></div>
+        <div class="questions">
+          <div class="q"><span>Clarify</span>Do you need design, development, copy, or all three?</div>
+          <div class="q"><span>Scope</span>How many pages? Any must-have integrations, analytics, or CMS needs?</div>
+          <div class="q"><span>Taste</span>Drop 2–3 references you like and anything you definitely don’t want.</div>
+          <div class="q"><span>Procure</span>We’ll source teams with Webflow launch experience and confirm availability.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="network">
+      <div class="center"><h2 class="section-title">Hundreds of vetted teams, one Slack app.</h2><p class="section-copy" style="margin:auto">Brand studios, dev shops, motion teams, paid media operators, creators, production crews, automation experts, and specialist agencies — pre-qualified before they ever show up as an option.</p></div>
+      <div class="agency-cards">
+        <div class="team-card tc1"><h3>Brand<br>+ Web</h3><small>Available this week</small><p>Identity, websites, pitch decks, campaigns, launches.</p></div>
+        <div class="team-card tc2"><h3>Product<br>+ Build</h3><small>Vetted operators</small><p>Apps, automations, AI workflows, data, integrations.</p></div>
+        <div class="team-card tc3"><h3>Content<br>+ Growth</h3><small>Quoted upfront</small><p>Video, paid social, creators, email, performance sprints.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="mascot-row" aria-hidden="true"><div class="face">✦</div><div class="face">✹</div><div class="face">✶</div><div class="face">✦</div><div class="face">✹</div><div class="callout">Ready when you are.</div></div>
+      <div class="center"><h2 class="section-title">From “can someone do this?” to three real options.</h2><p class="section-copy" style="margin:auto auto 26px">A Slack-native concierge that turns messy asks into priced, vetted paths forward.</p><a class="pill primary" href="mailto:hello@propaganda.build?subject=Agency%20Slack%20app%20access">Get early access →</a></div>
+    </section>
+
+    <section id="faq">
+      <div class="faq">
+        <h2>Need more info?</h2>
+        <details><summary>What is Agency?<span class="plus">+</span></summary><p>Agency is a Slack app concept that helps teams procure creative, technical, and operational services by turning a natural conversation into a brief and sourcing vetted teams.</p></details>
+        <details><summary>What can I ask it to do?<span class="plus">+</span></summary><p>Anything you’d normally ask an agency or producer for: landing pages, brand work, videos, paid media, events, app builds, automations, research, decks, or one-off specialist projects.</p></details>
+        <details><summary>How are the teams vetted?<span class="plus">+</span></summary><p>The network is curated for relevant work, references, availability, category fit, communication quality, and pricing reliability before a team is shown to you.</p></details>
+        <details><summary>Does it replace procurement?<span class="plus">+</span></summary><p>It compresses the messy front of procurement: intake, brief writing, sourcing, quote collection, and option comparison. Final contracting and payment can follow your normal process.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-grid"><div class="footer-brand">Agency</div><div class="footer-links"><div><h4>Slack app</h4><div class="link-pills"><a href="#how">How it works ↑</a><a href="#network">Network ↑</a><a href="mailto:hello@propaganda.build?subject=Agency%20Slack%20app">Get access ↗</a></div></div><div><h4>Built for</h4><div class="link-pills"><a>Founders</a><a>Operators</a><a>Marketing teams</a><a>Product teams</a></div></div><div><h4>Prototype</h4><div class="link-pills"><a>Demo data</a><a>PROPAGANDA</a></div></div></div></div>
+  </footer>
+</body>
+</html>

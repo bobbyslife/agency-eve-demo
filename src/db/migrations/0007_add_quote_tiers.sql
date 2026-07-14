@@ -1,0 +1,1 @@
+ALTER TABLE "quotes" ADD COLUMN "tiers" jsonb DEFAULT '[]'::jsonb NOT NULL;

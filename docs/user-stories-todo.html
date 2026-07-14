@@ -1,0 +1,1781 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agency User Stories — Todo Tracker</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #1e293b;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --accent: #4f46e5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 24px;
+        line-height: 1.5;
+      }
+      header {
+        max-width: 900px;
+        margin: 0 auto 24px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.75rem;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .stats {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+      }
+      .stat b {
+        display: block;
+        font-size: 1.1rem;
+      }
+      .controls {
+        max-width: 900px;
+        margin: 0 auto 16px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      button {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+      button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      .persona {
+        margin-bottom: 32px;
+      }
+      .persona h2 {
+        font-size: 1.25rem;
+        margin: 0 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--border);
+      }
+      .story {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .story-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+      }
+      .story-header:hover {
+        background: #f8fafc;
+      }
+      .story-header input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      .story-id {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.78rem;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .story-title {
+        flex: 1;
+        font-weight: 600;
+      }
+      .status-badge {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 4px 8px;
+        border-radius: 999px;
+        color: #fff;
+        flex-shrink: 0;
+      }
+      .toggle {
+        color: var(--muted);
+        font-size: 0.85rem;
+        flex-shrink: 0;
+        transition: transform 0.2s;
+      }
+      .story.open .toggle {
+        transform: rotate(180deg);
+      }
+      .story-body {
+        display: none;
+        padding: 0 16px 16px 54px;
+        border-top: 1px solid var(--border);
+      }
+      .story.open .story-body {
+        display: block;
+      }
+      .story-body p {
+        margin: 12px 0;
+        color: var(--muted);
+      }
+      .criteria {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .criteria li {
+        padding: 8px 0 8px 20px;
+        position: relative;
+        border-bottom: 1px solid var(--border);
+      }
+      .criteria li:last-child {
+        border-bottom: none;
+      }
+      .criteria li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-weight: bold;
+      }
+      .story.checked .story-title {
+        text-decoration: line-through;
+        color: var(--muted);
+      }
+      .progress {
+        max-width: 900px;
+        margin: 0 auto 24px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .progress-bar {
+        height: 10px;
+        background: var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        width: 0%;
+        transition: width 0.3s;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Agency User Stories — Todo Tracker</h1>
+      <p class="subtitle">
+        Generated from <code>docs/user-stories-and-flows.md</code> (section 4).
+        Covers code-only surfaces and system-actor stories. Check items off as
+        they are reviewed or delivered.
+      </p>
+      <div class="stats">
+        <div class="stat"><b id="total-stat">0</b> Total stories</div>
+        <div class="stat"><b id="checked-stat">0</b> Checked</div>
+        <div class="stat"><b id="remaining-stat">0</b> Remaining</div>
+      </div>
+      <div class="progress">
+        <div>Progress <span id="progress-text">0%</span></div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+    <div class="controls">
+      <button onclick="filter('all')" class="active" id="btn-all">All</button>
+      <button onclick="filter('implemented')" id="btn-implemented">
+        Implemented
+      </button>
+      <button
+        onclick="filter('implemented-undocumented')"
+        id="btn-implemented-undocumented"
+      >
+        Code-only
+      </button>
+      <button onclick="filter('planned')" id="btn-planned">Planned</button>
+      <button onclick="expandAll()">Expand all</button>
+      <button onclick="collapseAll()">Collapse all</button>
+    </div>
+    <main>
+      <section
+        class="persona"
+        data-persona="Code-only surfaces"
+        data-statuses="implemented-undocumented"
+      >
+        <h2>Code-only surfaces</h2>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-01 complete"
+            />
+            <span class="story-id">GAP-01</span>
+            <span class="story-title"
+              >Public interactive Quote page with social preview</span
+            >
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As a Client user, I want to open a branded, mobile-friendly
+                Quote page where I can compare pricing tiers and book a call, so
+                that I can evaluate the proposal without leaving my browser.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> an approved Quote exists, **when** the
+                Client Messenger includes its public link in the client thread,
+                **then** the generated page renders scope, selectable tiers, and
+                a booking CTA.
+              </li>
+              <li>
+                <strong>Given</strong> the page link is shared in Slack,
+                **when** Slack unfurls it, **then** an OG image is served so the
+                preview looks branded.<br /><br />Files:
+                `agent/channels/web.ts`,
+                `src/quote/page/{serve,render,generate,og}.ts`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-02 complete"
+            />
+            <span class="story-id">GAP-02</span>
+            <span class="story-title">`/quote` slash command</span>
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As a Client user, I want to type `/quote` to see my active
+                Quotes with links to their public pages, so that I can revisit
+                proposals without scrolling through threads.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a user types `/quote`, **when** the
+                server resolves their workspace, **then** it returns an
+                ephemeral list of that workspace&#x27;s Quotes.
+              </li>
+              <li>
+                <strong>Given</strong> the caller is a Propaganda Admin in the
+                review channel, **when** the command runs, **then** it returns
+                Quotes across all Clients.<br /><br />Files:
+                `src/handlers/quote-command.ts`, `src/slack/quote-formatter.ts`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-03 complete"
+            />
+            <span class="story-id">GAP-03</span>
+            <span class="story-title">`/requests` slash command</span>
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As a Client user, I want to type `/requests` to see the status
+                of my open Requests, so that I know where each one stands
+                without asking.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a workspace member types `/requests`,
+                **when** the server resolves their workspace, **then** it
+                returns an ephemeral list of non-terminal Requests with friendly
+                status labels.<br /><br />Files:
+                `src/handlers/requests-command.ts`,
+                `src/slack/request-status-formatter.ts`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-04 complete"
+            />
+            <span class="story-id">GAP-04</span>
+            <span class="story-title">`/pipeline` slash command</span>
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As a Propaganda Admin, I want to type `/pipeline` in the review
+                channel to see all active Requests across Clients with their
+                lifecycle statuses, so that I can triage the queue quickly.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Propaganda Admin types `/pipeline` in
+                the configured review channel, **when** the command runs,
+                **then** it returns an ephemeral list of all active Requests
+                with literal lifecycle statuses.<br /><br />Files:
+                `src/handlers/pipeline-command.ts`,
+                `src/slack/pipeline-formatter.ts`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-05 complete"
+            />
+            <span class="story-id">GAP-05</span>
+            <span class="story-title"
+              >DM and thread onboarding conversation</span
+            >
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As the person who installed Agency, I want to answer a few
+                onboarding questions in a DM or thread so that Agency remembers
+                basic facts about my company before I create my first
+                Request.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> onboarding is not yet complete, **when**
+                a user DMs Agency or mentions it in a channel/thread, **then**
+                the Onboarding Subagent responds instead of creating a Request.
+              </li>
+              <li>
+                <strong>Given</strong> the Onboarding Subagent is active,
+                **when** it has collected up to three facts, **then** it records
+                them as Client Memory and marks onboarding complete.<br /><br />Files:
+                `src/handlers/{direct-message,mention,thread-reply}.ts`,
+                `src/clients/onboarding.ts`,
+                `agent/subagents/onboarding/instructions.md`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-06 complete"
+            />
+            <span class="story-id">GAP-06</span>
+            <span class="story-title">Admin Client Memory REST API</span>
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As a Propaganda Admin, I want to call admin API endpoints to
+                list, edit, and delete Client Memory entries, so that I can
+                remove stale facts and keep what Agency remembers accurate.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> an admin calls the memory endpoints with
+                an `x-agency-actor` header, **when** they list, get, update, or
+                delete an entry, **then** the action succeeds and is audited.
+              </li>
+              <li>
+                <strong>Given</strong> a memory entry&#x27;s content is edited,
+                **when** the update is saved, **then** its embedding is
+                regenerated.<br /><br />Files: `src/admin/memory.ts`,
+                `src/memory/store.ts`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-07 complete"
+            />
+            <span class="story-id">GAP-07</span>
+            <span class="story-title"
+              >Admin corpus and suggestion-review REST API</span
+            >
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As a Propaganda Admin, I want to review and approve or reject
+                agent-submitted corpus suggestions through admin API endpoints,
+                so that only verified Services and Past Quotes influence future
+                Quotes.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> an admin calls the corpus endpoints,
+                **when** they create/update/deactivate a Service or Past Quote
+                or approve/reject a suggestion, **then** the change persists and
+                its embedding is regenerated.<br /><br />Files:
+                `src/corpus/admin.ts`, `src/corpus/manager.ts`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-08 complete"
+            />
+            <span class="story-id">GAP-08</span>
+            <span class="story-title"
+              >Client Response Agent for post-delivery follow-up</span
+            >
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As a Client user, I want to ask follow-up questions after
+                receiving my Quote and be routed back to intake if my needs
+                change, so that the thread stays useful without exposing
+                internal Quote details.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Request is in `SentToClient` status,
+                **when** the Client user replies in the thread, **then** the
+                Client Response Agent answers using only the approved
+                client-facing message as context.
+              </li>
+              <li>
+                <strong>Given</strong> the reply implies a scope change,
+                **when** the agent detects it, **then** it hands off to the
+                Intake Agent and transitions the Request to
+                `NeedsClientInfo`.<br /><br />Files:
+                `src/agents/client-response-agent/index.ts`,
+                `src/client-messenger/followup.ts`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented-undocumented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark GAP-09 complete"
+            />
+            <span class="story-id">GAP-09</span>
+            <span class="story-title"
+              >Slack single-stream ingest, echo suppression, and
+              deduplication</span
+            >
+            <span class="status-badge" style="background: #0891b2"
+              >Code-only surface</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p>
+              <em
+                >As the system, I want to ingest Slack events through a single
+                message stream while dropping bot echoes and unsupported
+                subtypes, so that Agency responds exactly once to real user
+                messages.</em
+              >
+            </p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Slack message event arrives, **when**
+                the router inspects it, **then** bot-authored messages and
+                unsupported subtypes are dropped.
+              </li>
+              <li>
+                <strong>Given</strong> an event passes filtering, **when** it is
+                processed, **then** it is claimed exactly once by `event_id` so
+                retries do not duplicate work.<br /><br />Files:
+                `src/slack/{router,events,event-dedup,oauth}.ts`
+              </li>
+            </ul>
+          </div>
+        </article>
+      </section>
+      <section
+        class="persona"
+        data-persona="System actors"
+        data-statuses="implemented"
+      >
+        <h2>System actors</h2>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-01 complete"
+            />
+            <span class="story-id">SA-01</span>
+            <span class="story-title"
+              >Single-stream ingest with echo and subtype suppression</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Slack `event_callback` payload arrives
+                at the HTTP handler<br />- <strong>When</strong> the message has
+                a `bot_id`, an unsupported subtype, or is an empty<br />
+                `assistant_app_thread` root<br />- <strong>Then</strong> the
+                router returns an `ignored` outcome, logs it quietly, and no<br />
+                domain event is emitted
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-02 complete"
+            />
+            <span class="story-id">SA-02</span>
+            <span class="story-title"
+              >Mention detection in single-stream mode</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> the self-owned app path is configured
+                with `botUserId`<br />- <strong>When</strong> a channel message
+                contains `&lt;@botUserId&gt;`<br />- <strong>Then</strong> the
+                router emits a `slack.mention` domain event anchored to the<br />
+                message thread
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-03 complete"
+            />
+            <span class="story-id">SA-03</span>
+            <span class="story-title"
+              >Consistent thread anchoring for DMs and assistant panes</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a `message.*` event with `channel_type:
+                im` or subtype<br />
+                `assistant_app_thread`<br />- <strong>When</strong> the event is
+                parsed<br />- <strong>Then</strong> the emitted `threadId` is
+                derived consistently: the DM channel id<br />
+                for plain DMs, the explicit `thread_ts` for assistant-pane
+                threads, and the<br />
+                message `ts` for normal channel threads<br /><br />**Flow
+                fragment:**<br /><br />```<br />Trigger: Slack Events API
+                delivers `event_callback`<br />Action: parseSlackEvent /
+                interpretSlackEvent validates, filters, derives kind and
+                threadId<br />Handoff: SlackDomainEvent → Slack Event Handler →
+                Intake Agent, Onboarding Subagent, or Client Response Agent<br />```<br /><br />**Edge
+                branch:** Missing `team`, `channel`, `ts`, or `user` produces
+                an<br />`unparseable` outcome and is logged at warning level so
+                real delivery problems<br />are not masked by routine bot-echo
+                noise.<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-04 complete"
+            />
+            <span class="story-id">SA-04</span>
+            <span class="story-title">Context rebuild per turn</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a `slack.mention` or `slack.thread.reply`
+                arrives for a Request in<br />
+                `Mentioned`, `Clarifying`, `Researching`, or
+                `NeedsClientInfo`<br />- <strong>When</strong> `runIntake`
+                executes<br />- <strong>Then</strong> `buildContext` reads the
+                mention message, thread history, a small<br />
+                recent channel window, and top Client Memory snippets scoped to
+                the Client
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-05 complete"
+            />
+            <span class="story-id">SA-05</span>
+            <span class="story-title"
+              >Focused follow-up questions until the Brief is complete</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a partial Brief has unresolved lean
+                intake fields<br />- <strong>When</strong> `generateQuestion`
+                runs<br />- <strong>Then</strong> the agent posts one clarifying
+                question to the thread and persists<br />
+                the updated partial Brief in the Request context
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-06 complete"
+            />
+            <span class="story-id">SA-06</span>
+            <span class="story-title"
+              >Silent Research Pass during clarification</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> the next question requires external
+                context and `researchTopics`<br />
+                is non-empty<br />- <strong>When</strong> `askAfterResearch`
+                runs<br />- <strong>Then</strong> the Request transitions to
+                `Researching` and back to `Clarifying`,<br />
+                the Research Pass executes, and only the final follow-up
+                question is posted<br />
+                to the Client<br /><br />**Edge branch:** If the Research Pass
+                fails (Eve backend unreachable, search<br />source unconfigured,
+                timeout), the agent logs the failure, continues with no<br />notes,
+                and still asks the question so the conversation does not
+                dead-end.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-07 complete"
+            />
+            <span class="story-id">SA-07</span>
+            <span class="story-title"
+              >Brief confirmation and handoff to Quote Agent</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> all required Brief fields are resolved<br />-
+                <strong>When</strong> the Client approves the summary<br />-
+                <strong>Then</strong> the Brief is persisted, the Request
+                transitions to<br />
+                `BriefConfirmed`, the confirmation is posted to the thread, and
+                quote<br />drafting is triggered best-effort<br /><br />**Edge
+                branch:** If the Client does not confirm the summary, the
+                pending<br />summary is kept and the Request remains in
+                `Clarifying` for the next reply.<br /><br />**Edge branch:** If
+                quote drafting or the admin handoff fails after<br />confirmation,
+                the error is logged and the Request stays at `BriefConfirmed`<br />for
+                an admin or retry to pick up.<br /><br />**Flow fragment:**<br /><br />```<br />Trigger:
+                SlackDomainEvent for an intake-eligible Request<br />Action:
+                buildContext → generateQuestion / askAfterResearch /
+                generateSummary → sendThreadReply → updateRequestContext<br />Handoff:
+                Client confirms → saveConfirmedBrief →
+                transition(BriefConfirmed) → onBriefConfirmed → Quote Agent<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-08 complete"
+            />
+            <span class="story-id">SA-08</span>
+            <span class="story-title"
+              >Bounded Research Pass per topic list</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a non-empty list of `ResearchTopic`
+                objects for a Request<br />-
+                <strong>When</strong> `runResearchPass` executes<br />-
+                <strong>Then</strong> each topic is searched, findings are
+                scored, and stored Research<br />
+                Notes are returned
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-09 complete"
+            />
+            <span class="story-id">SA-09</span>
+            <span class="story-title"
+              >Sourced Research Notes with confidence</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> raw search results for a topic<br />-
+                <strong>When</strong> `scoreFinding` completes<br />-
+                <strong>Then</strong> notes are persisted with `requestId`,
+                `topic`, `finding`, optional<br />
+                `url`, and `confidence`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-10 complete"
+            />
+            <span class="story-id">SA-10</span>
+            <span class="story-title">Input validation and audit</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> an empty topic list or a topic with empty
+                `topic`/`query`<br />- <strong>When</strong> `runResearchPass`
+                is called<br />- <strong>Then</strong> a `ValidationError` is
+                thrown before any external call is made<br /><br />**Flow
+                fragment:**<br /><br />```<br />Trigger: Intake Agent calls
+                runResearchPass(requestId, topics)<br />Action: validate topics
+                → search each topic → scoreFinding → saveNotes →
+                log(&quot;research.pass.completed&quot;)<br />Handoff:
+                ResearchNote[] → Intake Agent → next clarifying question<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-11 complete"
+            />
+            <span class="story-id">SA-11</span>
+            <span class="story-title"
+              >Lightweight Onboarding Scan at install</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a new Client Workspace install event<br />-
+                <strong>When</strong> `runOnboardingScan` executes<br />-
+                <strong>Then</strong> a candidate Client is created, workspace
+                metadata is stored as<br />
+                Client Memory, external company research is added, and the
+                result is audited<br /><br />**Edge branch:** If the workspace
+                already exists, the scan is idempotent: it<br />returns the
+                existing Client, workspace, and memory ids without
+                duplicating<br />memory.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-12 complete"
+            />
+            <span class="story-id">SA-12</span>
+            <span class="story-title">Relevance-bounded memory retrieval</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a `clientId` and a query derived from the
+                thread context<br />- <strong>When</strong> `getRelevantMemory`
+                is called<br />- <strong>Then</strong> it returns
+                cosine-similarity-ranked `MemorySnippet` objects scoped<br />
+                to exactly that Client, limited to the requested count
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-13 complete"
+            />
+            <span class="story-id">SA-13</span>
+            <span class="story-title">Memory updates from confirmed facts</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a confirmed fact and source attribution
+                from intake or onboarding<br />-
+                <strong>When</strong> `saveMemory` is called<br />-
+                <strong>Then</strong> the content is stored with `clientId`,
+                `source`, optional<br />
+                `sourceUrl`, and a generated embedding<br /><br />**Flow
+                fragment:**<br /><br />```<br />Trigger: Install event or
+                confirmed intake fact<br />Action: runOnboardingScan /
+                saveMemory → generateEmbedding → persist clientMemory row → log
+                activity<br />Handoff: MemorySnippet[] → Intake Agent context;
+                individual memory rows → admin memory API<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-14 complete"
+            />
+            <span class="story-id">SA-14</span>
+            <span class="story-title">Quote drafting from confirmed Brief</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Request at `BriefConfirmed`<br />-
+                <strong>When</strong> `runQuoteDrafting` executes<br />-
+                <strong>Then</strong> the Request moves to `DraftingQuote`, a
+                Quote with scope,<br />
+                timeline, price, tiers, assumptions, and uncertainty is drafted
+                and saved,<br />
+                the Request moves to `InternalReview`, and the Review Publisher
+                is invoked
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-15 complete"
+            />
+            <span class="story-id">SA-15</span>
+            <span class="story-title">Internal assumptions stay internal</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a drafted Quote<br />-
+                <strong>When</strong> tiers are generated<br />-
+                <strong>Then</strong> `tiers` contain only `name`, `summary`,
+                `deliverables`, `price`,<br />
+                and `timeline`, while `assumptions` and `uncertainty` remain on
+                the internal<br />
+                Quote
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-16 complete"
+            />
+            <span class="story-id">SA-16</span>
+            <span class="story-title">House Vendor seeding</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> any `BriefConfirmed` Request<br />-
+                <strong>When</strong> drafting starts<br />-
+                <strong>Then</strong> `ensureHouseVendor` resolves or creates
+                the Propaganda house Vendor<br />
+                and its id is used for the Quote<br /><br />**Flow
+                fragment:**<br /><br />```<br />Trigger: onBriefConfirmed hook
+                fires after Brief confirmation<br />Action:
+                transition(DraftingQuote) → ensureHouseVendor → runQuoteDraft →
+                saveQuote → transition(InternalReview) → publishReview<br />Handoff:
+                saved Quote + brief → Review Publisher → Propaganda Workspace
+                review thread<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-17 complete"
+            />
+            <span class="story-id">SA-17</span>
+            <span class="story-title">Bounded post-delivery Q&amp;A</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Client reply in a thread whose Request
+                is `SentToClient`<br />- <strong>When</strong> the follow-up
+                handler routes the reply to the Client Response Agent<br />-
+                <strong>Then</strong> it composes a canned response based on the
+                approved delivery<br />
+                message, not the internal Quote
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-18 complete"
+            />
+            <span class="story-id">SA-18</span>
+            <span class="story-title"
+              >Scope-change handoff back to Intake Agent</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Client reply contains scope-change
+                language<br />- <strong>When</strong> the agent processes it<br />-
+                <strong>Then</strong> it signals a change, the Request
+                transitions to `NeedsClientInfo`,<br />
+                and the Intake Agent takes over the next turn<br /><br />**Flow
+                fragment:**<br /><br />```<br />Trigger: slack.thread.reply on a
+                SentToClient Request<br />Action: follow-up router → Client
+                Response Agent → detect scope-change keywords → canned response
+                or handoff signal<br />Handoff: scope change detected →
+                transition(NeedsClientInfo) → Intake Agent; otherwise →
+                sendThreadReply and stay SentToClient<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-19 complete"
+            />
+            <span class="story-id">SA-19</span>
+            <span class="story-title">Pre-onboarding routing</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a DM, mention, or thread reply arrives
+                for a workspace where<br />
+                `onboardingCompleted` is false<br />- <strong>When</strong> the
+                Slack event handler routes the event<br />-
+                <strong>Then</strong> the Onboarding Subagent handles the turn
+                instead of the Intake Agent
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-20 complete"
+            />
+            <span class="story-id">SA-20</span>
+            <span class="story-title"
+              >Collect up to three onboarding facts</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> an onboarding conversation is in
+                progress<br />- <strong>When</strong> the subagent gathers
+                answers<br />- <strong>Then</strong> it saves up to three facts
+                via the Memory Agent and marks the<br />
+                Client&#x27;s onboarding as completed
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-21 complete"
+            />
+            <span class="story-id">SA-21</span>
+            <span class="story-title">Hand off to channel mentions</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> onboarding facts are collected<br />-
+                <strong>When</strong> the subagent finishes<br />-
+                <strong>Then</strong> it sets `onboardingCompleted` to true and
+                tells the user to mention<br />
+                Agency in an invited channel<br /><br />**Flow fragment:**<br /><br />```<br />Trigger:
+                slack.direct_message / slack.mention / slack.thread.reply with
+                onboardingCompleted=false<br />Action: Onboarding Subagent → up
+                to 3 Q&amp;A turns → saveMemory for each fact → set
+                onboardingCompleted=true<br />Handoff: normal @Agency channel
+                mention → Intake Agent creates first Request<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-22 complete"
+            />
+            <span class="story-id">SA-22</span>
+            <span class="story-title">Publish internal review thread</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Request at `InternalReview` with at
+                least one drafted Quote<br />-
+                <strong>When</strong> `publishReview` runs<br />-
+                <strong>Then</strong> it sends formatted review blocks and saves
+                the review thread<br />
+                coordinates (`channelId`, `threadId`, `messageId`) for later
+                action routing
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-23 complete"
+            />
+            <span class="story-id">SA-23</span>
+            <span class="story-title"
+              >Pre-warm the client-facing quote page</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a drafted Quote exists<br />-
+                <strong>When</strong> the review message is built<br />-
+                <strong>Then</strong> `warmQuotePage` runs best-effort before
+                `sendReviewMessage`; a<br />
+                generation failure is logged and the route still serves a
+                fallback
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-24 complete"
+            />
+            <span class="story-id">SA-24</span>
+            <span class="story-title"
+              >Include corpus context and identities</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Brief<br />-
+                <strong>When</strong> formatting review blocks<br />-
+                <strong>Then</strong> `retrieveCorpus`, `resolveClientName`, and
+                `resolveRequester` are<br />
+                called in parallel and included in the review message<br /><br />**Flow
+                fragment:**<br /><br />```<br />Trigger: Quote Agent calls
+                publishReview({ requestId, brief })<br />Action:
+                getQuotesForRequest → warmQuotePage(best-effort) →
+                retrieveCorpus + resolveClientName + resolveRequester →
+                formatReviewBlocks → sendReviewMessage → saveReviewThread<br />Handoff:
+                Propaganda Admin actions (approve / request edits) → Review
+                action handlers → Lifecycle Manager<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-25 complete"
+            />
+            <span class="story-id">SA-25</span>
+            <span class="story-title">Deliver approved next-step message</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a Request at `ApprovedNextStep`<br />-
+                <strong>When</strong> `deliverApprovedMessage` runs<br />-
+                <strong>Then</strong> the quote page is generated and hosted,
+                the standard message with<br />
+                the quote page link is posted to the original thread, the Quote
+                is marked<br />
+                sent, and the Request transitions to `SentToClient`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-26 complete"
+            />
+            <span class="story-id">SA-26</span>
+            <span class="story-title"
+              >Abort delivery on page generation failure</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> `ensureQuotePageReady` throws<br />-
+                <strong>When</strong> delivery is attempted<br />-
+                <strong>Then</strong> no message is posted, the Request stays at
+                `ApprovedNextStep`, and<br />
+                the failure is logged for admin retry
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-27 complete"
+            />
+            <span class="story-id">SA-27</span>
+            <span class="story-title"
+              >Post with the Client Workspace install token</span
+            >
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a workspace with an install token on
+                record<br />- <strong>When</strong> posting<br />-
+                <strong>Then</strong> it uses that workspace&#x27;s bot token,
+                falling back to the env token<br />
+                only for legacy/local transport<br /><br />**Flow fragment:**<br /><br />```<br />Trigger:
+                Propaganda Admin approves Quote and client-facing next step<br />Action:
+                validate ApprovedNextStep → load latest Quote →
+                ensureQuotePageReady → buildClientApprovalMessage →
+                postMessage(original thread) → markQuoteSent →
+                transition(SentToClient) → log<br />Handoff: SentToClient thread
+                replies → Client Response Agent / Intake Agent<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-28 complete"
+            />
+            <span class="story-id">SA-28</span>
+            <span class="story-title">Guard lifecycle transitions</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a `TransitionInput` with `from`, `to`,
+                and `requestId`<br />- <strong>When</strong> `transition` is
+                called<br />- <strong>Then</strong> it validates the transition
+                against `ALLOWED_TRANSITIONS`, verifies<br />
+                the Request&#x27;s current status matches `from`, updates the
+                status, and writes<br />
+                an audit entry<br /><br />**Edge branch:** If the transition is
+                not in `ALLOWED_TRANSITIONS` or the<br />current status does not
+                match `from`, an `InvalidStateTransitionError` is<br />thrown
+                and no status change or audit entry is written.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-29 complete"
+            />
+            <span class="story-id">SA-29</span>
+            <span class="story-title">At-most-once Slack event processing</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> an `event_id` from a Slack event
+                callback<br />- <strong>When</strong> `claimEvent` is called<br />-
+                <strong>Then</strong> the first call returns `true` and every
+                retry or concurrent<br />
+                duplicate returns `false`<br /><br />**Edge branch:** A
+                duplicate `event_id` loses the unique insert race and is<br />dropped.
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-30 complete"
+            />
+            <span class="story-id">SA-30</span>
+            <span class="story-title">Comprehensive audit logging</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> any domain action<br />-
+                <strong>When</strong> `log` is called with actor, action,
+                targetType, targetId, and<br />
+                metadata<br />- <strong>Then</strong> an entry is written to
+                `request_activity` and linked to the<br />
+                Request timeline when `targetType` is `&quot;request&quot;`
+              </li>
+            </ul>
+          </div>
+        </article>
+        <article class="story" data-status="implemented">
+          <div class="story-header" onclick="toggleStory(this)">
+            <input
+              type="checkbox"
+              onclick="
+                event.stopPropagation();
+                checkStory(this);
+              "
+              aria-label="Mark SA-31 complete"
+            />
+            <span class="story-id">SA-31</span>
+            <span class="story-title">Idempotent lifecycle transitions</span>
+            <span class="status-badge" style="background: #16a34a"
+              >Implemented</span
+            >
+            <span class="toggle">▼</span>
+          </div>
+          <div class="story-body">
+            <p><em></em></p>
+            <ul class="criteria">
+              <li>
+                <strong>Given</strong> a transition where `from === to` and the
+                Request is already in<br />
+                that status<br />- <strong>When</strong> `transition` is
+                called<br />- <strong>Then</strong> it returns without writing a
+                duplicate audit entry<br /><br />**Flow fragment:**<br /><br />```<br />Trigger:
+                Any actor requests a status change or an event arrives<br />Action:
+                isValidTransition → claimEvent (for Slack events) → updateStatus
+                → logActivity<br />Handoff: persisted Request + audit trail →
+                resumable Eve workflows and admin visibility<br />```<br /><br />---
+              </li>
+            </ul>
+          </div>
+        </article>
+      </section>
+    </main>
+    <script>
+      function toggleStory(header) {
+        const story = header.closest(".story");
+        story.classList.toggle("open");
+        saveState();
+      }
+      function checkStory(box) {
+        const story = box.closest(".story");
+        story.classList.toggle("checked", box.checked);
+        updateProgress();
+        saveState();
+      }
+      function updateProgress() {
+        const visibleStories = Array.from(
+          document.querySelectorAll(".story"),
+        ).filter((s) => s.offsetParent !== null);
+        const boxes = visibleStories.map((s) =>
+          s.querySelector('input[type="checkbox"]'),
+        );
+        const checked = boxes.filter((b) => b.checked);
+        const total = boxes.length;
+        const pct = total ? Math.round((checked.length / total) * 100) : 0;
+        document.getElementById("total-stat").textContent = total;
+        document.getElementById("checked-stat").textContent = checked.length;
+        document.getElementById("remaining-stat").textContent =
+          total - checked.length;
+        document.getElementById("progress-text").textContent = pct + "%";
+        document.getElementById("progress-fill").style.width = pct + "%";
+      }
+      function saveState() {
+        const state = {};
+        document.querySelectorAll(".story").forEach((story) => {
+          const id = story.querySelector(".story-id").textContent;
+          state[id] = story.querySelector('input[type="checkbox"]').checked;
+          state[id + "-open"] = story.classList.contains("open");
+        });
+        localStorage.setItem("agency-usf-state", JSON.stringify(state));
+      }
+      function loadState() {
+        try {
+          const state = JSON.parse(
+            localStorage.getItem("agency-usf-state") || "{}",
+          );
+          document.querySelectorAll(".story").forEach((story) => {
+            const id = story.querySelector(".story-id").textContent;
+            const box = story.querySelector('input[type="checkbox"]');
+            const keyExists = Object.prototype.hasOwnProperty.call(state, id);
+            if (state[id]) box.checked = true;
+            if (!keyExists && story.dataset.status === "implemented")
+              box.checked = true;
+            if (state[id + "-open"]) story.classList.add("open");
+            if (box.checked) story.classList.add("checked");
+          });
+        } catch (e) {}
+        updateProgress();
+      }
+      function filter(status) {
+        document
+          .querySelectorAll(".controls button")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("btn-" + status).classList.add("active");
+        document.querySelectorAll(".persona").forEach((section) => {
+          let visible = 0;
+          section.querySelectorAll(".story").forEach((story) => {
+            const show = status === "all" || story.dataset.status === status;
+            story.style.display = show ? "" : "none";
+            if (show) visible++;
+          });
+          section.style.display = visible ? "" : "none";
+        });
+        updateProgress();
+      }
+      function expandAll() {
+        document
+          .querySelectorAll(".story")
+          .forEach((s) => s.classList.add("open"));
+        saveState();
+      }
+      function collapseAll() {
+        document
+          .querySelectorAll(".story")
+          .forEach((s) => s.classList.remove("open"));
+        saveState();
+      }
+      window.addEventListener("beforeunload", saveState);
+      loadState();
+    </script>
+  </body>
+</html>

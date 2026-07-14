@@ -1,0 +1,106 @@
+# Slack app manifest — self-hosted Agency app (replaces the Vercel Connect connector)
+#
+# How to use:
+#   1. https://api.slack.com/apps → Create New App → From a manifest.
+#   2. Paste this YAML. Replace every <YOUR-DEPLOYMENT-DOMAIN> with the
+#      agency-prd domain (e.g. agency-prd.vercel.app or a custom domain).
+#   3. Install to a workspace via your own flow: GET /slack/install.
+#   4. Copy Client ID / Client Secret / Signing Secret into env
+#      (SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET) and set
+#      SLACK_REDIRECT_URI to the redirect_url below.
+#
+# Design references: docs/adr/0007-self-host-slack-app-instead-of-vercel-connect.md,
+# .scratch/self-hosted-slack-channel/PRD.md
+#
+# Decisions encoded here:
+#   - Agent messaging experience: features.agent_view enables Slack's Messages
+#     tab for Agency. The app_home_opened event seeds suggested prompts there;
+#     it does not create a Request.
+#   - Single-stream ingest: subscribe to message.* for actual user messages, NO app_mention.
+#     Mentions are detected in-app by matching <@BOT_USER_ID> in message text,
+#     so a mention-in-thread produces exactly one event (no double-fire).
+#   - Four surfaces: public channels, DMs, private channels, group DMs.
+#   - Token rotation OFF — long-lived bot token stored once per install.
+#   - Distributable app so multiple Client Workspaces can self-install via OAuth.
+
+display_information:
+  name: Agency
+  description: Turns informal client requests into structured Briefs and Quotes for Propaganda review.
+  background_color: "#1a1a1a"
+
+features:
+  bot_user:
+    display_name: agency
+    always_online: true
+  agent_view:
+    agent_description: Chat with Agency to turn informal client requests into structured Briefs and Propaganda-reviewed Quotes.
+  slash_commands:
+    # Lets a client list their workspace's open Requests and each one's status.
+    # Posts to /slack/commands, which verifies the v0 signature and dispatches to
+    # src/handlers/requests-command.ts.
+    - command: /requests
+      url: https://<YOUR-DEPLOYMENT-DOMAIN>/slack/commands
+      description: Show your active requests and their status
+      should_escape: false
+    # Admin/vendor pipeline view. Gated in src/handlers/pipeline-command.ts to the
+    # configured Propaganda review channel (PROPAGANDA_REVIEW_CHANNEL_ID) and to
+    # Propaganda admins; it is harmless elsewhere because the gate replies with a
+    # private notice instead of any data.
+    - command: /pipeline
+      url: https://<YOUR-DEPLOYMENT-DOMAIN>/slack/commands
+      description: (Admin) Show all active requests in the pipeline and their status
+      should_escape: false
+    # Lists the active quotes the invoker can fetch, each with a button that posts
+    # (regenerating first if the stored PDF is missing or stale) the quote PDF into
+    # the channel. Dispatched to src/handlers/quote-command.ts; clients see only
+    # their own workspace's quotes, while a Propaganda admin in the review channel
+    # sees every client's. Requires interactivity to be enabled (button clicks post
+    # to /slack/interactivity).
+    - command: /quote
+      url: https://<YOUR-DEPLOYMENT-DOMAIN>/slack/commands
+      description: Get the PDF for one of your active quotes
+      should_escape: false
+
+oauth_config:
+  # Multi-workspace OAuth install. /slack/install redirects here; the callback
+  # exchanges the code via oauth.v2.access and stores the per-workspace bot token.
+  redirect_urls:
+    - https://<YOUR-DEPLOYMENT-DOMAIN>/slack/oauth/callback
+  scopes:
+    bot:
+      - channels:history    # receive + read public-channel messages/threads
+      - groups:history      # private channels
+      - im:history          # direct messages
+      - mpim:history        # group DMs
+      - chat:write          # post replies
+      - assistant:write     # suggested prompts in the Agent messaging experience
+      - im:write            # open DM conversations
+      - reactions:write     # fast emoji ack on processed mentions / thread replies
+      - users:read          # resolve the requester's display name for the admin review
+      - team:read           # resolve the company/workspace name for the admin review
+      - commands            # receive the /requests slash command
+
+settings:
+  event_subscriptions:
+    request_url: https://<YOUR-DEPLOYMENT-DOMAIN>/slack/events
+    # app_home_opened powers suggested prompts in the Agent messaging Messages tab.
+    # NO app_mention — single-stream. Mentions are derived from message text.
+    bot_events:
+      - app_home_opened
+      - message.channels
+      - message.groups
+      - message.im
+      - message.mpim
+      # Fires when Agency is added to a channel — used to post the welcome
+      # message for orgs that have not yet completed onboarding.
+      - member_joined_channel
+  interactivity:
+    # Required for the Propaganda review flow's approval buttons and modals.
+    # Button clicks (block_actions) and modal submits (view_submission) post to
+    # the dedicated /slack/interactivity route, which verifies the v0 signature
+    # and dispatches to src/handlers/review-action.ts.
+    is_enabled: true
+    request_url: https://<YOUR-DEPLOYMENT-DOMAIN>/slack/interactivity
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

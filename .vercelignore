@@ -1,0 +1,20 @@
+# Keep the Vercel source upload under the 15,000-file limit.
+# Everything here is either reinstalled/rebuilt in the hosted build or is
+# local-only tooling state that the deployed agent never needs.
+
+node_modules
+.eve
+.output
+.workflow-data
+.omo
+.turbo
+.scratch
+.vercel
+dist
+.git
+
+# Local dev + docs artifacts
+PRD.html
+.codegraph
+.config
+.opencode

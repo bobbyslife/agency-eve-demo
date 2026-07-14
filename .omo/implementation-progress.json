@@ -1,0 +1,97 @@
+{
+  "branch": "feature/slack-agent-migration",
+  "batchId": "2026-07-01-slack-agent-migration",
+  "startedAt": "2026-07-01T09:16:01Z",
+  "issues": [
+    {
+      "id": "slack-agent-migration-01",
+      "title": "Purge dead Vercel Connect Slack channel",
+      "status": "completed",
+      "assignedTo": "sisyphus-junior",
+      "artifacts": {
+        "implementation": { "status": "done", "files": ["agent/channels/slack.ts", "src/slack/eve-thread-replies.ts", "src/env.ts", "src/slack/eve-channel.ts", "agent/channels/slack-self-hosted.ts", "package.json", "package-lock.json", "docs/deploy-eve-slack.md", "docs/adr/0007-self-host-slack-app-instead-of-vercel-connect.md"] },
+        "unitTests": { "status": "done", "files": ["tests/unit/slack/eve-thread-replies.test.ts"] },
+        "tsInterfaces": { "status": "done", "files": [] },
+        "zodSchemas": { "status": "done", "files": [] }
+      },
+      "dependencies": [],
+      "startedAt": "2026-07-01T00:00:00Z",
+      "committedAt": "2026-07-01T10:43:13Z"
+    },
+    {
+      "id": "slack-agent-migration-02",
+      "title": "Adopt Agent messaging experience feature flag",
+      "status": "completed",
+      "assignedTo": "sisyphus-junior",
+      "artifacts": {
+        "implementation": { "status": "done", "files": ["docs/slack-app-manifest.yaml", "docs/slack-app-manifest.json"] },
+        "unitTests": { "status": "done", "files": [] },
+        "tsInterfaces": { "status": "done", "files": [] },
+        "zodSchemas": { "status": "done", "files": [] }
+      },
+      "dependencies": ["slack-agent-migration-01"],
+      "startedAt": "2026-07-01T10:49:45Z",
+      "committedAt": "2026-07-01T10:49:45Z"
+    },
+    {
+      "id": "slack-agent-migration-03",
+      "title": "Migrate DM open detection to app_home_opened",
+      "status": "completed",
+      "assignedTo": "sisyphus-junior",
+      "artifacts": {
+        "implementation": { "status": "done", "files": ["docs/slack-app-manifest.yaml", "docs/slack-app-manifest.json", "agent/channels/slack-self-hosted.ts", "src/slack/messenger.ts", "src/slack/router.ts"] },
+        "unitTests": { "status": "done", "files": ["tests/unit/slack/router.test.ts", "tests/unit/slack/slack-self-hosted-thread-reply.test.ts"] },
+        "tsInterfaces": { "status": "done", "files": ["src/slack/types.ts"] },
+        "zodSchemas": { "status": "done", "files": [] }
+      },
+      "dependencies": ["slack-agent-migration-02"],
+      "startedAt": "2026-07-01T10:53:29Z",
+      "committedAt": "2026-07-01T11:03:06Z"
+    },
+    {
+      "id": "slack-agent-migration-04",
+      "title": "Stream agent responses in DMs",
+      "status": "completed",
+      "assignedTo": "sisyphus-junior",
+      "artifacts": {
+        "implementation": { "status": "done", "files": ["src/slack/messenger.ts", "agent/channels/slack-self-hosted.ts"] },
+        "unitTests": { "status": "done", "files": ["tests/unit/slack/messenger.test.ts", "tests/unit/slack/slack-self-hosted-thread-reply.test.ts"] },
+        "tsInterfaces": { "status": "done", "files": ["src/slack/messenger.ts"] },
+        "zodSchemas": { "status": "done", "files": [] }
+      },
+      "dependencies": ["slack-agent-migration-03"],
+      "startedAt": "2026-07-01T11:08:25Z",
+      "committedAt": "2026-07-01T11:17:19Z"
+    },
+    {
+      "id": "slack-agent-migration-05",
+      "title": "Add feedback buttons to client-facing messages",
+      "status": "completed",
+      "assignedTo": "sisyphus-junior",
+      "artifacts": {
+        "implementation": { "status": "done", "files": ["src/slack/messenger.ts", "agent/channels/slack-self-hosted.ts", "src/handlers/review-action.ts"] },
+        "unitTests": { "status": "done", "files": ["tests/unit/slack/messenger.test.ts", "tests/unit/slack/slack-self-hosted-thread-reply.test.ts", "tests/unit/handlers/review-action.test.ts"] },
+        "tsInterfaces": { "status": "done", "files": ["src/handlers/review-action.ts"] },
+        "zodSchemas": { "status": "done", "files": ["src/handlers/review-action.ts"] }
+      },
+      "dependencies": ["slack-agent-migration-04"],
+      "startedAt": "2026-07-01T11:22:39Z",
+      "committedAt": "2026-07-01T11:34:01Z"
+    },
+    {
+      "id": "slack-agent-migration-06",
+      "title": "Update tests and documentation",
+      "status": "completed",
+      "assignedTo": "sisyphus-junior",
+      "artifacts": {
+        "implementation": { "status": "done", "files": ["docs/deploy-eve-slack.md", "docs/slack-setup.md", "docs/slack-app-manifest.yaml", "docs/slack-app-manifest.json", "src/slack/messenger.ts", "src/slack/router.ts", "src/slack/oauth.ts"] },
+        "unitTests": { "status": "done", "files": ["tests/unit/slack/messenger.test.ts", "tests/unit/slack/slack-self-hosted-thread-reply.test.ts", "tests/unit/slack/oauth.test.ts"] },
+        "tsInterfaces": { "status": "done", "files": [] },
+        "zodSchemas": { "status": "done", "files": [] }
+      },
+      "dependencies": ["slack-agent-migration-05"],
+      "startedAt": "2026-07-01T11:07:57Z",
+      "committedAt": "2026-07-01T11:43:56Z"
+    }
+  ]
+}

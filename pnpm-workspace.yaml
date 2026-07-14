@@ -1,0 +1,12 @@
+allowBuilds:
+  esbuild: true
+  # @vercel/og rasterizes via @resvg/resvg-wasm (pure wasm); sharp is an unused
+  # optional dep, so its native build is intentionally skipped.
+  sharp: false
+minimumReleaseAgeExclude:
+  - '@superradcompany/microsandbox-darwin-arm64@0.6.1'
+  - '@superradcompany/microsandbox-linux-arm64-gnu@0.6.1'
+  - '@superradcompany/microsandbox-linux-x64-gnu@0.6.1'
+  - '@superradcompany/microsandbox-win32-arm64-msvc@0.6.1'
+  - '@superradcompany/microsandbox-win32-x64-msvc@0.6.1'
+  - microsandbox@0.6.1

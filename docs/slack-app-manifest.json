@@ -1,0 +1,76 @@
+{
+  "display_information": {
+    "name": "Agency",
+    "description": "Turns informal client requests into structured Briefs and Quotes for Propaganda review.",
+    "background_color": "#1a1a1a"
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "agency",
+      "always_online": true
+    },
+    "agent_view": {
+      "agent_description": "Chat with Agency to turn informal client requests into structured Briefs and Propaganda-reviewed Quotes."
+    },
+    "slash_commands": [
+      {
+        "command": "/requests",
+        "url": "https://<YOUR-DEPLOYMENT-DOMAIN>/slack/commands",
+        "description": "Show your active requests and their status",
+        "should_escape": false
+      },
+      {
+        "command": "/pipeline",
+        "url": "https://<YOUR-DEPLOYMENT-DOMAIN>/slack/commands",
+        "description": "(Admin) Show all active requests in the pipeline and their status",
+        "should_escape": false
+      },
+      {
+        "command": "/quote",
+        "url": "https://<YOUR-DEPLOYMENT-DOMAIN>/slack/commands",
+        "description": "Get the PDF for one of your active quotes",
+        "should_escape": false
+      }
+    ]
+  },
+  "oauth_config": {
+    "redirect_urls": [
+      "https://<YOUR-DEPLOYMENT-DOMAIN>/slack/oauth/callback"
+    ],
+    "scopes": {
+      "bot": [
+        "channels:history",
+        "groups:history",
+        "im:history",
+        "mpim:history",
+        "chat:write",
+        "assistant:write",
+        "im:write",
+        "reactions:write",
+        "users:read",
+        "team:read",
+        "commands"
+      ]
+    }
+  },
+  "settings": {
+    "event_subscriptions": {
+      "request_url": "https://<YOUR-DEPLOYMENT-DOMAIN>/slack/events",
+      "bot_events": [
+        "app_home_opened",
+        "message.channels",
+        "message.groups",
+        "message.im",
+        "message.mpim",
+        "member_joined_channel"
+      ]
+    },
+    "interactivity": {
+      "is_enabled": true,
+      "request_url": "https://<YOUR-DEPLOYMENT-DOMAIN>/slack/interactivity"
+    },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": false
+  }
+}

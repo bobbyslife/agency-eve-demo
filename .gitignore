@@ -1,0 +1,22 @@
+.vercel
+node_modules
+.codegraph
+.env
+.eve
+.turbo
+.next
+dist
+*.log
+
+# Agent / IDE session artifacts
+.opencode
+.omo
+.workflow-data
+.config
+
+# Build outputs
+.output
+.env*.local
+
+# Playwright MCP artifacts
+.playwright-mcp/

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agency — Product Requirements Document</title>
+  <style>
+    :root {
+      --bg: #0b0c0f;
+      --panel: #121318;
+      --panel-2: #1a1c23;
+      --text: #e8eaf0;
+      --muted: #9aa2b2;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --accent-3: #f59e0b;
+      --ok: #34d399;
+      --warn: #fb923c;
+      --danger: #f87171;
+      --border: #252836;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11,12,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    header nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: .15s;
+    }
+    header nav a:hover { color: var(--text); background: var(--panel-2); }
+    .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+    .hero {
+      padding: 48px 0 36px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+    .hero h2 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      margin: 0 0 16px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    .hero p { font-size: 1.15rem; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .badge.purple { color: var(--accent); border-color: rgba(124,92,255,0.35); }
+    .badge.cyan { color: var(--accent-2); border-color: rgba(34,211,238,0.35); }
+    .badge.orange { color: var(--accent-3); border-color: rgba(245,158,11,0.35); }
+
+    h3 {
+      font-size: 1.45rem;
+      margin: 48px 0 18px;
+      letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 10px;
+    }
+    h3 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    h4 { font-size: 1.05rem; margin: 28px 0 10px; color: var(--text); }
+    p { margin: 0 0 16px; color: var(--muted); }
+    strong { color: var(--text); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin: 16px 0;
+      box-shadow: var(--shadow);
+    }
+    .card h4 { margin-top: 0; }
+
+    details {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 12px 0;
+      overflow: hidden;
+    }
+    summary {
+      cursor: pointer;
+      padding: 16px 20px;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-size: 1.3rem;
+      color: var(--accent);
+    }
+    details[open] summary::after { content: "−"; }
+    details .inner { padding: 0 20px 20px; }
+
+    .flow-diagram { display: flex; flex-direction: column; gap: 0; position: relative; margin: 24px 0; }
+    .flow-step {
+      display: flex; align-items: stretch; gap: 16px;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 23px;
+      top: 44px;
+      bottom: -18px;
+      width: 2px;
+      background: linear-gradient(var(--accent), var(--accent-2));
+    }
+    .flow-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 1.3rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .flow-body {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .flow-body h5 { margin: 0 0 6px; font-size: 1rem; }
+    .flow-body p { margin: 0; font-size: 0.95rem; }
+    .actor { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--accent-2); margin-bottom: 6px; display: block; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: .15s;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab:hover:not(.active) { color: var(--text); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    ol.stories { padding-left: 22px; }
+    ol.stories li { margin-bottom: 10px; color: var(--muted); }
+    ol.stories li strong { color: var(--text); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .module { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .module h5 { margin: 0 0 6px; font-size: 0.95rem; color: var(--text); }
+    .module p { margin: 0; font-size: 0.9rem; }
+    .module .tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text); font-weight: 600; background: var(--panel-2); }
+    td { color: var(--muted); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .status-pill.done { color: var(--ok); border-color: rgba(52,211,153,0.35); }
+    .status-pill.wip { color: var(--accent-2); border-color: rgba(34,211,238,0.35); }
+    .status-pill.blocked { color: var(--danger); border-color: rgba(248,113,113,0.35); }
+
+    footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+
+    @media (max-width: 640px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .flow-step::before { left: 19px; }
+      .flow-icon { width: 40px; height: 40px; font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Agency <span style="color:var(--muted);font-weight:400;">PRD</span></h1>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#flow">Flow</a>
+      <a href="#stories">Stories</a>
+      <a href="#decisions">Decisions</a>
+      <a href="#modules">Modules</a>
+      <a href="#scope">Scope</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <section class="hero" id="overview">
+      <h2>Slack-native concierge that turns messy asks into Propaganda-approved Quotes.</h2>
+      <p>Agency listens to informal client requests in Slack, asks the right follow-ups, drafts an internal Quote from Services and Past Quotes, and waits for Propaganda approval before saying anything binding back to the client.</p>
+      <div class="badges">
+        <span class="badge purple">Vercel Eve runtime</span>
+        <span class="badge cyan">Postgres + pgvector</span>
+        <span class="badge orange">Human approval required</span>
+      </div>
+    </section>
+
+    <h3 id="flow"><span class="dot"></span>The Request-to-Quote Flow</h3>
+    <p>Click any step to see the actor, action, and exit criteria.</p>
+
+    <div class="flow-diagram">
+      <div class="flow-step">
+        <div class="flow-icon">💬</div>
+        <div class="flow-body">
+          <span class="actor">Client Workspace</span>
+          <h5>Mention Agency in Slack</h5>
+          <p>User mentions Agency in an invited channel. If the message is not in a thread, Agency creates a thread and replies there. One thread = one Request.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">🧠</div>
+        <div class="flow-body">
+          <span class="actor">Intake Agent</span>
+          <h5>Gather context and ask follow-ups</h5>
+          <p>Reads thread, small channel window, and relevant Client Memory. Asks focused questions until goal, service category, deliverables, deadline, and budget signal are clear.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">🔍</div>
+        <div class="flow-body">
+          <span class="actor">Research Agent</span>
+          <h5>Bounded Research Pass (conditional)</h5>
+          <p>Runs only when the Request references unfamiliar tools, trends, competitors, or constraints. Returns sourced notes with confidence and URLs to improve follow-up questions.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">✅</div>
+        <div class="flow-body">
+          <span class="actor">Client + Intake Agent</span>
+          <h5>Confirm the Brief</h5>
+          <p>Agent summarizes what it understood; client confirms or corrects. Once confirmed, status moves to <strong>Brief Confirmed</strong>.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">📝</div>
+        <div class="flow-body">
+          <span class="actor">Quote Agent</span>
+          <h5>Draft internal Quote</h5>
+          <p>Retrieves Services and Past Quotes via embeddings and structured filters. Drafts scope, timeline, price/range, and assumptions for Propaganda review.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">👀</div>
+        <div class="flow-body">
+          <span class="actor">Propaganda Admin</span>
+          <h5>Review, edit, approve</h5>
+          <p>Review Publisher posts the Brief, Quote, and Past Quote context to the Propaganda Workspace. Admin approves, requests edits, or sends back for missing client info.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">🚀</div>
+        <div class="flow-body">
+          <span class="actor">Client Messenger</span>
+          <h5>Send approved next step</h5>
+          <p>Posts the approved client-facing next step in the original thread. Price and timeline appear only if the admin explicitly included them.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:28px;">
+      <h4>State machine snapshot</h4>
+      <p>Requests move through observable statuses stored in Postgres so Eve workflows can resume after restarts.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <span class="status-pill">Mentioned</span>
+        <span class="status-pill">Researching</span>
+        <span class="status-pill">Clarifying</span>
+        <span class="status-pill wip">Brief Confirmed</span>
+        <span class="status-pill">Drafting Quote</span>
+        <span class="status-pill">Internal Review</span>
+        <span class="status-pill blocked">Needs Client Info</span>
+        <span class="status-pill">Approved Next Step</span>
+        <span class="status-pill">Sent to Client</span>
+        <span class="status-pill done">Closed</span>
+      </div>
+    </div>
+
+    <h3 id="stories"><span class="dot"></span>User Stories</h3>
+    <div class="tabs">
+      <button class="tab active" data-tab="clients">Client users</button>
+      <button class="tab" data-tab="admins">Propaganda Admins</button>
+      <button class="tab" data-tab="ops">Install, memory, research</button>
+    </div>
+
+    <div class="tab-panel active" id="clients">
+      <ol class="stories">
+        <li>As a <strong>client user</strong>, I want to mention Agency in my Slack channel so that I can ask for help without leaving Slack.</li>
+        <li>As a <strong>client user</strong>, I want Agency to reply in a thread so that the main channel stays uncluttered.</li>
+        <li>As a <strong>client user</strong>, I want Agency to ask me focused follow-up questions so that the Brief captures what I actually need.</li>
+        <li>As a <strong>client user</strong>, I want Agency to confirm what it understood before involving Propaganda so that I can correct mistakes early.</li>
+        <li>As a <strong>client user</strong>, I want Agency to remember what my company has discussed before so that I do not have to repeat context.</li>
+        <li>As a <strong>client user</strong>, I want to receive a clear next-step message from Agency after Propaganda has reviewed my request so that I know what happens next.</li>
+        <li>As a <strong>client user</strong>, I want Agency to ask for missing information if Propaganda needs more detail so that the quote is grounded in real requirements.</li>
+      </ol>
+    </div>
+    <div class="tab-panel" id="admins">
+      <ol class="stories">
+        <li>As a <strong>Propaganda Admin</strong>, I want Agency to draft a Brief and Quote from a Service catalog and Past Quotes so that I have a starting point for review.</li>
+        <li>As a <strong>Propaganda Admin</strong>, I want to review and edit the Quote in the Propaganda Workspace so that I can adjust scope, timeline, price, and assumptions before anything goes to the client.</li>
+        <li>As a <strong>Propaganda Admin</strong>, I want to approve both the internal Quote and the client-facing next step so that Agency never sends a commitment without my sign-off.</li>
+        <li>As a <strong>Propaganda Admin</strong>, I want to send a request back for more client clarification so that the intake loop can reopen cleanly.</li>
+        <li>As a <strong>Propaganda Admin</strong>, I want to curate the Service catalog and Past Quotes so that the Quote Agent retrieves trustworthy pricing authority.</li>
+        <li>As a <strong>Propaganda Admin</strong>, I want to view and edit Client Memory so that I can remove stale or incorrect facts.</li>
+        <li>As a <strong>Propaganda Admin</strong>, I want to see the status of every active Request so that I know what is waiting on me or the client.</li>
+      </ol>
+    </div>
+    <div class="tab-panel" id="ops">
+      <ol class="stories">
+        <li>As a <strong>Propaganda team member</strong>, I want Agency to install silently in a Client Workspace so that onboarding does not create friction.</li>
+        <li>As a <strong>Propaganda team member</strong>, I want Agency to derive an initial Client identity from Slack workspace metadata so that memory and Requests attach to the right organization.</li>
+        <li>As a <strong>Propaganda Admin</strong>, I want to correct a Client identity after installation so that the wrong company is not researched or quoted.</li>
+        <li>As an <strong>intake workflow</strong>, I want a Research Pass to run only when the Request references unfamiliar tools, trends, competitors, or constraints so that follow-up questions are sharp without slowing down simple asks.</li>
+        <li>As a <strong>Research Pass</strong>, I want to store findings as sourced notes with confidence and URLs so that the Brief does not treat external assumptions as client-confirmed facts.</li>
+        <li>As a <strong>Memory Agent</strong>, I want to run a lightweight Onboarding Scan at install time so that the first Request already has basic company context.</li>
+        <li>As a <strong>Memory Agent</strong>, I want to update Client Memory only from confirmed conversation facts so that memory stays accurate and auditable.</li>
+        <li>As an <strong>Intake Agent</strong>, I want to retrieve only relevant Client Memory snippets for the current thread so that older, unrelated facts do not distort the Brief.</li>
+        <li>As the <strong>system</strong>, I want to track explicit Request statuses in the database so that Eve workflows can resume Slack conversations after crashes or delays.</li>
+        <li>As the <strong>system</strong>, I want to enforce that only configured Propaganda Admins can approve client-facing messages so that approvals are auditable.</li>
+        <li>As the <strong>system</strong>, I want to keep approved Quotes as business history so that future Past Quote retrieval improves over time.</li>
+      </ol>
+    </div>
+
+    <h3 id="decisions"><span class="dot"></span>Implementation Decisions</h3>
+
+    <details open>
+      <summary>Runtime and agent architecture</summary>
+      <div class="inner">
+        <ul>
+          <li><strong>Vercel Eve</strong> is the primary runtime for Slack channels, subagents, durable workflows, DB tools, and approval gates.</li>
+          <li>Claude models power reasoning but Claude Managed Agents do not own the main conversation lifecycle.</li>
+          <li>Four specialized agents:
+            <ul>
+              <li><strong>Intake Agent</strong> — client-facing Slack threads and Brief confirmation.</li>
+              <li><strong>Research Agent</strong> — bounded external research when context is unfamiliar.</li>
+              <li><strong>Memory Agent</strong> — onboarding scans and Client Memory retrieval/updates.</li>
+              <li><strong>Quote Agent</strong> — Service/Past Quote retrieval and internal Quote drafting.</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Slack topology and permissions</summary>
+      <div class="inner">
+        <ul>
+          <li>Client-facing bot lives in the <strong>Client Workspace</strong>; review happens in the <strong>Propaganda Workspace</strong>.</li>
+          <li>Least-privilege scopes: app mentions, thread replies, channel history only for invited channels.</li>
+          <li>Mentions outside a thread create a thread; one thread maps to one active Request.</li>
+          <li>Context read is bounded: mention + thread + small recent channel window + relevant Client Memory snippets.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Storage and data model</summary>
+      <div class="inner">
+        <ul>
+          <li><strong>Postgres + pgvector</strong> stores structured records and embeddings together.</li>
+          <li>Core entities: Client, ClientWorkspace, Request, Brief, Quote, Service, PastQuote, ClientMemory, RequestActivity.</li>
+          <li>Request statuses are the queryable source of truth; Eve workflows provide durable execution.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Human control and safety</summary>
+      <div class="inner">
+        <ul>
+          <li>Agency never automatically commits Propaganda to scope, price, timeline, partners, contracts, payments, broad ingestion, or unaudited memory updates.</li>
+          <li>The Quote is internal by default; the client receives an approved next-step message.</li>
+          <li>Price/timeline appear in the client message only if the Propaganda Admin explicitly includes them.</li>
+          <li>Only configured Propaganda Admins can approve client-facing messages.</li>
+        </ul>
+      </div>
+    </details>
+
+    <h3 id="modules"><span class="dot"></span>Major Modules</h3>
+    <div class="grid-2">
+      <div class="module">
+        <span class="tag">Deep module</span>
+        <h5>Slack Event Router</h5>
+        <p>Parses Slack events, resolves Client/Request identity, enforces thread creation, emits domain commands.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Deep module</span>
+        <h5>Request Lifecycle Manager</h5>
+        <p>Owns status transitions, guards invalid moves, persists audit events, resumes workflows.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Agent</span>
+        <h5>Intake Agent</h5>
+        <p>Gathers Slack context and memory, asks clarifying questions, confirms the Brief.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Agent</span>
+        <h5>Research Agent</h5>
+        <p>Runs bounded research and returns sourced notes for sharper follow-ups.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Agent</span>
+        <h5>Memory Agent</h5>
+        <p>Onboarding scans, relevance-bounded retrieval, confirmed-fact memory updates.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Agent</span>
+        <h5>Quote Agent</h5>
+        <p>Retrieves Services and Past Quotes, drafts the internal Quote.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Publisher</span>
+        <h5>Review Publisher</h5>
+        <p>Posts internal review threads, handles Approve/Edit actions, enforces admin identity.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Messenger</span>
+        <h5>Client Messenger</h5>
+        <p>Sends the approved client-facing next step without exposing internal corpus details.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Admin</span>
+        <h5>Corpus Manager</h5>
+        <p>Minimal protected interface for curating Services and importing approved Past Quotes.</p>
+      </div>
+      <div class="module">
+        <span class="tag">Cross-cutting</span>
+        <h5>Permissions Guard + Audit Logger</h5>
+        <p>Admin gating, immutable audit records for sends, approvals, and memory changes.</p>
+      </div>
+    </div>
+
+    <h3 id="scope"><span class="dot"></span>Scope</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>In scope for v1</h4>
+        <ul>
+          <li>Slack mention → threaded intake</li>
+          <li>Lean Brief confirmation</li>
+          <li>Conditional Research Pass</li>
+          <li>Quote draft from Services + Past Quotes</li>
+          <li>Propaganda Workspace review + approval</li>
+          <li>Client next-step delivery</li>
+          <li>Client Memory with admin edit/delete</li>
+          <li>Install-time Onboarding Scan</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Out of scope</h4>
+        <ul>
+          <li>Partner marketplace / auto intros</li>
+          <li>Client self-serve memory dashboard</li>
+          <li>Full web dashboard</li>
+          <li>Legal, contract, payment processing</li>
+          <li>Broad workspace-wide Slack history</li>
+          <li>Claude Managed Agents as primary runtime</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3><span class="dot"></span>Issues</h3>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Issue</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>01</td><td>Bootstrap Eve app and Slack event wiring</td><td>Foundation for all client-facing behavior.</td></tr>
+        <tr><td>02</td><td>Database schema and pgvector setup</td><td>Source of truth for business state and embeddings.</td></tr>
+        <tr><td>03</td><td>Request lifecycle state machine</td><td>Status transitions and resumability.</td></tr>
+        <tr><td>04</td><td>Intake Agent</td><td>Threaded context gathering and Brief confirmation.</td></tr>
+        <tr><td>05</td><td>Research Agent</td><td>Bounded external research with sourced notes.</td></tr>
+        <tr><td>06</td><td>Memory Agent</td><td>Onboarding, retrieval, and memory updates.</td></tr>
+        <tr><td>07</td><td>Quote Agent</td><td>Internal Quote drafting from corpus.</td></tr>
+        <tr><td>08</td><td>Review publisher and admin approval gates</td><td>Internal Slack review and approval controls.</td></tr>
+        <tr><td>09</td><td>Client messenger</td><td>Approved next-step delivery to client thread.</td></tr>
+        <tr><td>10</td><td>Minimal admin corpus tools</td><td>Service and Past Quote curation.</td></tr>
+        <tr><td>11</td><td>Audit logging and permissions guard</td><td>Admin gating and immutable audit records.</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      Built from <code>PRD.md</code>, <code>CONTEXT.md</code>, and <code>docs/adr/</code>. The MVP goal is to prove the Request-to-reviewed-next-step loop before layering deeper memory and research automation.
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

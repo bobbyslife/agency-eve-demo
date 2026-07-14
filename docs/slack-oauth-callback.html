@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Agency · Installed</title>
+    <style>
+      :root {
+        --bg: #f7f6f1;
+        --paper: #ffffff;
+        --ink: #15140f;
+        --muted: #6f6c61;
+        --line: #e7e4d8;
+        --gold: #b8902f;
+        --green: #2f7d4f;
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter,
+          Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Decorative sparkles scattered in the background */
+      .sparkle {
+        position: fixed;
+        color: var(--gold);
+        opacity: 0.28;
+        user-select: none;
+        pointer-events: none;
+        font-size: 22px;
+        animation: float 7s ease-in-out infinite;
+      }
+      .sparkle:nth-child(1) { top: 12%; left: 14%; font-size: 28px; animation-delay: 0s; }
+      .sparkle:nth-child(2) { top: 22%; right: 16%; font-size: 18px; animation-delay: 1.2s; }
+      .sparkle:nth-child(3) { bottom: 18%; left: 20%; font-size: 20px; animation-delay: 2.1s; }
+      .sparkle:nth-child(4) { bottom: 14%; right: 18%; font-size: 30px; animation-delay: 0.6s; }
+      .sparkle:nth-child(5) { top: 46%; left: 8%;  font-size: 16px; animation-delay: 1.8s; }
+      .sparkle:nth-child(6) { top: 52%; right: 9%; font-size: 16px; animation-delay: 2.7s; }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-8px) rotate(8deg); }
+      }
+
+      .card {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 440px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 44px 40px 32px;
+        text-align: center;
+        box-shadow: 0 1px 0 rgba(21, 20, 15, 0.02),
+          0 24px 60px -28px rgba(21, 20, 15, 0.18);
+      }
+
+      .wordmark {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        margin-bottom: 36px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .wordmark .mark {
+        color: var(--gold);
+      }
+
+      .badge {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 22px;
+        border-radius: 999px;
+        background: rgba(47, 125, 79, 0.1);
+        color: var(--green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .badge svg {
+        width: 28px;
+        height: 28px;
+      }
+
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 12px;
+        letter-spacing: -0.01em;
+      }
+
+      p.lead {
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--muted);
+        margin: 0 auto 28px;
+        max-width: 320px;
+      }
+
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--ink);
+        color: #fff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 12px 22px;
+        border-radius: 999px;
+        transition: transform 0.12s ease, opacity 0.12s ease;
+      }
+      .cta:hover {
+        transform: translateY(-1px);
+        opacity: 0.92;
+      }
+      .cta .arrow {
+        transition: transform 0.16s ease;
+      }
+      .cta:hover .arrow {
+        transform: translateX(3px);
+      }
+
+      .hint {
+        margin: 18px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--line);
+        margin: 30px 0 18px;
+      }
+
+      footer {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      footer .by {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      /* Error state — add class="error" to <body> to surface it */
+      body.error .badge {
+        background: rgba(184, 67, 47, 0.1);
+        color: #b8432f;
+      }
+      body.error .success-only { display: none; }
+      .error-only { display: none; }
+      body.error .error-only { display: block; }
+      body.error .cta { display: none; }
+
+      @media (max-width: 480px) {
+        .card { padding: 36px 26px 28px; }
+        h1 { font-size: 21px; }
+      }
+    </style>
+  </head>
+  <body>
+    <span class="sparkle">✦</span>
+    <span class="sparkle">✹</span>
+    <span class="sparkle">✶</span>
+    <span class="sparkle">✦</span>
+    <span class="sparkle">✶</span>
+    <span class="sparkle">✹</span>
+
+    <main class="card">
+      <div class="wordmark"><span class="mark">✦</span> Agency</div>
+
+      <!-- Success -->
+      <div class="success-only">
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <h1>You're all set</h1>
+        <p class="lead">
+          Agency is now connected to your Slack workspace. Mention
+          <strong>@Agency</strong> in any channel to kick off a request.
+        </p>
+        <a class="cta" href="slack://open">
+          Return to Slack <span class="arrow">→</span>
+        </a>
+        <p class="hint">You can safely close this tab.</p>
+      </div>
+
+      <!-- Error (shown when <body class="error">) -->
+      <div class="error-only">
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </div>
+        <h1>Something went wrong</h1>
+        <p class="lead">
+          We couldn't finish connecting Agency to your workspace. Please head
+          back and try installing again.
+        </p>
+        <p class="hint">If this keeps happening, reach out to your Agency contact.</p>
+      </div>
+
+      <div class="divider"></div>
+      <footer>Built by <span class="by">PROPAGANDA</span></footer>
+    </main>
+  </body>
+</html>
